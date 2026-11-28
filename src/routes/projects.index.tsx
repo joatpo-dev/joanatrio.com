@@ -1,10 +1,13 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { Reveal } from '~/components/Reveal'
 import { projects, site } from '~/data/site'
-import { seo } from '~/utils/seo'
+import { canonical, seo } from '~/utils/seo'
 
 export const Route = createFileRoute('/projects/')({
-  head: () => ({ meta: seo({ title: `Projects — ${site.name}` }) }),
+  head: () => ({
+    meta: seo({ title: `Projects — ${site.name}`, path: '/projects' }),
+    links: [canonical('/projects')],
+  }),
   component: Projects,
 })
 

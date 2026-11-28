@@ -1,5 +1,6 @@
 // Placeholder content: swap names, links and images for real ones.
 export const site = {
+  url: 'https://joanatrio.com',
   name: 'Joan Atrio',
   initials: 'JA',
   role: 'Developer & creator',

@@ -3,7 +3,7 @@ import { useRef } from 'react'
 import { Reveal } from '~/components/Reveal'
 import { projects, site } from '~/data/site'
 import { gsap, useGSAP, useMotion } from '~/lib/motion'
-import { seo } from '~/utils/seo'
+import { canonical, seo } from '~/utils/seo'
 
 export const Route = createFileRoute('/projects/$slug')({
   loader: ({ params }) => {
@@ -11,14 +11,16 @@ export const Route = createFileRoute('/projects/$slug')({
     if (index === -1) throw notFound()
     return { project: projects[index], next: projects[(index + 1) % projects.length] }
   },
-  head: ({ loaderData }) => ({
+  head: ({ loaderData, params }) => ({
     meta: loaderData
       ? seo({
           title: `${loaderData.project.title} — ${site.name}`,
           description: loaderData.project.summary,
           image: loaderData.project.image,
+          path: `/projects/${params.slug}`,
         })
       : [],
+    links: loaderData ? [canonical(`/projects/${params.slug}`)] : [],
   }),
   component: ProjectPage,
 })

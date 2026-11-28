@@ -1,6 +1,6 @@
 {
   "name": "personal-portfolio",
-  "description": "Scroll-driven personal portfolio on TanStack Start with GSAP and Lenis",
+  "description": "joanatrio.com, scroll-driven personal portfolio on TanStack Start",
   "private": true,
   "sideEffects": false,
   "type": "module",
