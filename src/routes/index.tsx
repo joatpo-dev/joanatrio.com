@@ -1,4 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { Contact } from '~/components/sections/Contact'
+import { ProjectScenes } from '~/components/sections/ProjectScenes'
 
 export const Route = createFileRoute('/')({
   component: Home,
@@ -6,8 +8,9 @@ export const Route = createFileRoute('/')({
 
 function Home() {
   return (
-    <div className="p-2">
-      <h3>Welcome Home!!!</h3>
-    </div>
+    <main>
+      <ProjectScenes />
+      <Contact className="-mt-[100svh] rounded-t-[28px]" />
+    </main>
   )
 }

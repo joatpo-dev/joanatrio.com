@@ -1,30 +1,109 @@
 @import 'tailwindcss' source('../');
+@import '@fontsource/anton';
+@import '@fontsource-variable/inter';
+@import 'lenis/dist/lenis.css';
 
-@layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
-  }
+@theme {
+  --font-display: 'Anton', Impact, sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-dusk: #16141c;
+  --color-ink: #ede8e1;
+  --color-muted: #8e8796;
+  --color-accent: #f2a38a;
+
+  /* Mirrors `ease` in src/lib/motion.ts. Hover transitions use 600ms (`duration.hover`). */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
   html {
-    color-scheme: light dark;
+    color-scheme: dark;
+    background-color: var(--color-dusk);
   }
 
-  * {
-    @apply border-gray-200 dark:border-gray-800;
-  }
-
-  html,
   body {
-    @apply text-gray-900 bg-gray-50 dark:bg-gray-950 dark:text-gray-200;
+    @apply bg-dusk font-sans text-ink antialiased;
   }
 
-  .using-mouse * {
-    outline: none !important;
+  ::selection {
+    @apply bg-accent text-dusk;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    @apply text-xs font-medium tracking-[0.3em] text-accent uppercase;
+  }
+
+  .pill {
+    @apply inline-flex items-center rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-dusk transition-colors duration-600 ease-out hover:bg-ink;
+  }
+
+  .link {
+    background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
+    @apply transition-[background-size] duration-600 ease-out hover:bg-size-[100%_1px];
+  }
+
+  /* Outline text that fills with ink as GSAP moves background-position to 0 (see ProjectScenes). */
+  .ghost-fill {
+    color: transparent;
+    -webkit-text-stroke: 1px color-mix(in oklab, var(--color-ink) 45%, transparent);
+    background: linear-gradient(90deg, var(--color-ink) 45%, transparent 55%) no-repeat;
+    background-size: 220% 100%;
+    background-position: 100% 0;
+    background-clip: text;
+  }
+
+  .zoom img {
+    @apply transition-transform duration-600 ease-out;
+  }
+
+  .zoom:hover img {
+    @apply scale-104;
+  }
+}
+
+/* `loaderScript` sets this before first paint. */
+[data-skip-loader] [data-loader] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+/* Page transition: the new page wipes up over the old one. */
+::view-transition-old(root) {
+  animation: page-out 1.2s var(--ease-out) both;
+}
+
+::view-transition-new(root) {
+  animation: page-in 1.2s var(--ease-out) both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0.4;
+    scale: 0.97;
+  }
+}
+
+@keyframes page-in {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
   }
 }

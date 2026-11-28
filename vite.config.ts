@@ -11,6 +11,16 @@ export default defineConfig({
   resolve: {
     tsconfigPaths: true,
   },
+  // Pre-bundle CJS shims so named ESM imports work in the browser.
+  // Fixes: useSyncExternalStoreWithSelector from use-sync-external-store/shim/with-selector
+  optimizeDeps: {
+    include: [
+      'use-sync-external-store',
+      'use-sync-external-store/shim',
+      'use-sync-external-store/shim/with-selector',
+      'use-sync-external-store/shim/with-selector.js',
+    ],
+  },
   plugins: [
     tailwindcss(),
     tanstackStart({
