@@ -1,30 +1,118 @@
 @import 'tailwindcss' source('../');
+@import '@fontsource/anton';
+@import '@fontsource-variable/inter';
+@import 'lenis/dist/lenis.css';
 
-@layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
-  }
+@theme {
+  --font-display: 'Anton', Impact, sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-dusk: #16141c;
+  --color-ink: #ede8e1;
+  --color-muted: #8e8796;
+  --color-accent: #f2a38a;
+
+  /* Page-sized headings: the hero name, Projects, Let's talk. */
+  --text-display: clamp(4rem, 14vw, 13rem);
+  --text-display--line-height: 0.85;
+
+  /* Every transition-* utility runs at `duration.hover` with `ease` from src/lib/motion.ts. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --default-transition-duration: 600ms;
+  --default-transition-timing-function: var(--ease-out);
 }
 
 @layer base {
   html {
-    color-scheme: light dark;
+    color-scheme: dark;
+    background-color: var(--color-dusk);
   }
 
-  * {
-    @apply border-gray-200 dark:border-gray-800;
+  /* The open menu stops the page behind it from scrolling, with or without Lenis. */
+  html:has(dialog[open]) {
+    overflow: hidden;
   }
 
-  html,
   body {
-    @apply text-gray-900 bg-gray-50 dark:bg-gray-950 dark:text-gray-200;
+    @apply bg-dusk font-sans text-ink antialiased;
   }
 
-  .using-mouse * {
-    outline: none !important;
+  ::selection {
+    @apply bg-accent text-dusk;
+  }
+}
+
+@utility eyebrow {
+  @apply text-xs font-medium tracking-[0.3em] text-accent uppercase;
+}
+
+@utility pill {
+  @apply inline-flex items-center rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-dusk transition-colors hover:bg-ink;
+}
+
+@utility link {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
+  @apply transition-[background-size] hover:bg-size-[100%_1px];
+}
+
+/* Outline text that fills with ink as GSAP moves background-position to 0 (see -index.scenes.tsx). */
+@utility ghost-fill {
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in oklab, var(--color-ink) 45%, transparent);
+  background: linear-gradient(90deg, var(--color-ink) 45%, transparent 55%) no-repeat;
+  background-size: 220% 100%;
+  background-position: 100% 0;
+  background-clip: text;
+}
+
+@utility zoom {
+  & img {
+    @apply transition-transform;
+  }
+
+  &:hover img {
+    @apply scale-104;
+  }
+}
+
+/* `introScript` (src/lib/intro.ts) sets this before first paint. */
+[data-skip-loader] [data-loader] {
+  display: none;
+}
+
+/* Page transition: the new page wipes up over the old one. With reduced motion
+   the browser's default cross-fade plays instead. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: page-out 1.2s var(--ease-out) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: page-in 1.2s var(--ease-out) both;
+  }
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0.4;
+    scale: 0.97;
+  }
+}
+
+@keyframes page-in {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
   }
 }

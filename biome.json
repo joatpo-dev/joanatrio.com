@@ -1,0 +1,34 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.5.12/schema.json",
+	"vcs": {
+		"enabled": true,
+		"clientKind": "git",
+		"useIgnoreFile": true,
+		"defaultBranch": "main"
+	},
+	"files": {
+		"ignoreUnknown": false,
+		"includes": [
+			"**/src/**/*",
+			"**/*.json",
+			"**/*.config.ts",
+			"!**/*.gen.ts",
+			"!**/src/styles/*.css",
+			"!.pnpm-store/**/*"
+		]
+	},
+	"formatter": {},
+	"assist": { "actions": { "source": { "recommended": true } } },
+	"linter": {
+		"rules": {
+			"preset": "recommended",
+			"style": {
+				"noNestedTernary": "warn"
+			},
+			"nursery": {
+				"useSortedClasses": "warn"
+			}
+		},
+		"domains": { "react": "recommended" }
+	}
+}

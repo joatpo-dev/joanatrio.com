@@ -1,15 +1,15 @@
-import { createRouter } from '@tanstack/react-router'
-import { routeTree } from './routeTree.gen'
-import { DefaultCatchBoundary } from './components/DefaultCatchBoundary'
-import { NotFound } from './components/NotFound'
+import { createRouter } from "@tanstack/react-router";
+import { GlobalError } from "@/components/global-error";
+import { NotFound } from "@/components/not-found";
+import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {
-  const router = createRouter({
-    routeTree,
-    defaultPreload: 'intent',
-    defaultErrorComponent: DefaultCatchBoundary,
-    defaultNotFoundComponent: () => <NotFound />,
-    scrollRestoration: true,
-  })
-  return router
+	return createRouter({
+		routeTree,
+		defaultPreload: "intent",
+		defaultErrorComponent: GlobalError,
+		defaultNotFoundComponent: NotFound,
+		scrollRestoration: true,
+		defaultViewTransition: true,
+	});
 }
