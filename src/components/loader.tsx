@@ -5,8 +5,13 @@ import { gsap, useGSAP } from "@/lib/motion";
 import { site } from "@/lib/site";
 
 /**
- * First-visit loading screen. Counts to 100, then lifts away while the
- * monogram flies into the nav logo and the hero plays.
+ * Loading screen used on initialization. Counts to 100, then lifts away while
+ * the monogram flies into the nav logo and the hero plays.
+ *
+ * It runs once per browser session and never with reduced motion. That check
+ * lives in `introScript` (src/lib/intro.ts), which runs before first paint so
+ * a skipped loader never flashes. The loader stops smooth scrolling while it
+ * runs and unmounts when done.
  */
 export function Loader() {
 	const ref = useRef<HTMLDivElement>(null);
