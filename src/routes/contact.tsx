@@ -1,16 +1,17 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { Contact } from '~/components/sections/Contact'
-import { site } from '~/data/site'
-import { canonical, seo } from '~/utils/seo'
+import { createFileRoute } from "@tanstack/react-router";
+import { Contact } from "@/components/contact";
+import { seo } from "@/lib/seo";
 
-export const Route = createFileRoute('/contact')({
-  head: () => ({
-    meta: seo({ title: `Contact — ${site.name}`, path: '/contact' }),
-    links: [canonical('/contact')],
-  }),
-  component: () => (
-    <main>
-      <Contact />
-    </main>
-  ),
-})
+export const Route = createFileRoute("/contact")({
+	head: () => seo({ title: "Contact", path: "/contact" }),
+	component: ContactPage,
+});
+
+function ContactPage() {
+	return (
+		<main>
+			<h1 className="sr-only">Contact</h1>
+			<Contact />
+		</main>
+	);
+}

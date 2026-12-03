@@ -12,14 +12,25 @@
   --color-muted: #8e8796;
   --color-accent: #f2a38a;
 
-  /* Mirrors `ease` in src/lib/motion.ts. Hover transitions use 600ms (`duration.hover`). */
+  /* Page-sized headings: the hero name, Projects, Let's talk. */
+  --text-display: clamp(4rem, 14vw, 13rem);
+  --text-display--line-height: 0.85;
+
+  /* Every transition-* utility runs at `duration.hover` with `ease` from src/lib/motion.ts. */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --default-transition-duration: 600ms;
+  --default-transition-timing-function: var(--ease-out);
 }
 
 @layer base {
   html {
     color-scheme: dark;
     background-color: var(--color-dusk);
+  }
+
+  /* The open menu stops the page behind it from scrolling, with or without Lenis. */
+  html:has(dialog[open]) {
+    overflow: hidden;
   }
 
   body {
@@ -31,65 +42,54 @@
   }
 }
 
-@layer components {
-  .eyebrow {
-    @apply text-xs font-medium tracking-[0.3em] text-accent uppercase;
+@utility eyebrow {
+  @apply text-xs font-medium tracking-[0.3em] text-accent uppercase;
+}
+
+@utility pill {
+  @apply inline-flex items-center rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-dusk transition-colors hover:bg-ink;
+}
+
+@utility link {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
+  @apply transition-[background-size] hover:bg-size-[100%_1px];
+}
+
+/* Outline text that fills with ink as GSAP moves background-position to 0 (see -index.scenes.tsx). */
+@utility ghost-fill {
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in oklab, var(--color-ink) 45%, transparent);
+  background: linear-gradient(90deg, var(--color-ink) 45%, transparent 55%) no-repeat;
+  background-size: 220% 100%;
+  background-position: 100% 0;
+  background-clip: text;
+}
+
+@utility zoom {
+  & img {
+    @apply transition-transform;
   }
 
-  .pill {
-    @apply inline-flex items-center rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-dusk transition-colors duration-600 ease-out hover:bg-ink;
-  }
-
-  .link {
-    background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
-    @apply transition-[background-size] duration-600 ease-out hover:bg-size-[100%_1px];
-  }
-
-  /* Outline text that fills with ink as GSAP moves background-position to 0 (see ProjectScenes). */
-  .ghost-fill {
-    color: transparent;
-    -webkit-text-stroke: 1px color-mix(in oklab, var(--color-ink) 45%, transparent);
-    background: linear-gradient(90deg, var(--color-ink) 45%, transparent 55%) no-repeat;
-    background-size: 220% 100%;
-    background-position: 100% 0;
-    background-clip: text;
-  }
-
-  .zoom img {
-    @apply transition-transform duration-600 ease-out;
-  }
-
-  .zoom:hover img {
+  &:hover img {
     @apply scale-104;
   }
 }
 
-/* `loaderScript` sets this before first paint. */
+/* `introScript` (src/lib/intro.ts) sets this before first paint. */
 [data-skip-loader] [data-loader] {
   display: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after {
-    transition-duration: 0s !important;
-    animation-duration: 0s !important;
+/* Page transition: the new page wipes up over the old one. With reduced motion
+   the browser's default cross-fade plays instead. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: page-out 1.2s var(--ease-out) both;
   }
 
-  ::view-transition-old(root),
   ::view-transition-new(root) {
-    animation: none;
+    animation: page-in 1.2s var(--ease-out) both;
   }
-}
-
-/* Page transition: the new page wipes up over the old one. */
-::view-transition-old(root) {
-  animation: page-out 1.2s var(--ease-out) both;
-}
-
-::view-transition-new(root) {
-  animation: page-in 1.2s var(--ease-out) both;
 }
 
 @keyframes page-out {
@@ -105,5 +105,14 @@
   }
   to {
     clip-path: inset(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
   }
 }
