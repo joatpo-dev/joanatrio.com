@@ -1,36 +1,32 @@
-# TanStack Start - Basic Example
+# joanatrio.com
 
-This is the basic TanStack Start example, demonstrating the fundamentals of building applications with TanStack Router and TanStack Start.
+Scroll-driven portfolio built with TanStack Start, Tailwind CSS v4, GSAP and Lenis.
 
-- [TanStack Router Docs](https://tanstack.com/router)
-
-It's deployed automagically with Netlify!
-
-- [Netlify](https://netlify.com/)
-
-## Start a new project based on this example
-
-To start a new project based on this example, run:
-
-```sh
-npx gitpick TanStack/router/tree/main/examples/react/start-basic start-basic
-```
-
-## Getting Started
-
-From your terminal:
+## Getting started
 
 ```sh
 pnpm install
 pnpm dev
 ```
 
-This starts your app in development mode, rebuilding assets on file changes.
+## Scripts
 
-## Build
+| Script             | What it does                              |
+| ------------------ | ----------------------------------------- |
+| `pnpm dev`         | Dev server with hot reload                |
+| `pnpm build`       | Production build into `.output/`          |
+| `pnpm start`       | Serves the production build               |
+| `pnpm check`       | Biome lint and format check               |
+| `pnpm types:check` | TypeScript check                          |
 
-To build the app for production:
+Run `pnpm check --write` to apply Biome's fixes.
 
-```sh
-pnpm build
-```
+## Layout
+
+- `src/routes/`: file routes. Files prefixed with `-` sit next to the route that uses them and are ignored by the router (`-index.hero.tsx` and `-index.scenes.tsx` belong to the home page).
+- `src/components/`: components shared across routes.
+- `src/lib/`: site content (`site.ts`), SEO tags, the motion setup and the loader→hero handoff.
+- `src/hooks/`: React hooks.
+- `src/styles/app.css`: Tailwind theme tokens and the shared utilities (`pill`, `link`, `eyebrow`, `zoom`, `ghost-fill`).
+
+Projects, pages and contact details all live in `src/lib/site.ts`. The nav, the sitemap and the project routes read from it.
