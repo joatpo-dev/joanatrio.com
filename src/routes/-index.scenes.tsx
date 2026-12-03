@@ -5,6 +5,7 @@ import { gsap, scrub, useGSAP } from "@/lib/motion";
 import { type Project, projects } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { Hero, INTRO_SCROLL } from "./-index.hero";
+import { OUTRO_SCROLL, Outro } from "./-index.outro";
 
 // Scroll distances in % of the viewport height, counted from the point where a
 // scene settles: fully risen or, for the first, once the hero's intro ends. The
@@ -15,15 +16,17 @@ const FILL_END = 30;
 const HOLD = 20;
 
 /**
- * Settle, fill and hold, plus 200: the scene's own pinned viewport and the
- * 100svh the next scene (or Contact) rises over it.
+ * Settle, fill and hold, then the 100svh the next scene rises over it (or the
+ * outro, for the last), plus the scene's own pinned viewport.
  */
-const sceneHeight = (settle: number) => settle + FILL_END + HOLD + 200;
+const sceneHeight = (settle: number, last: boolean) =>
+	settle + FILL_END + HOLD + (last ? OUTRO_SCROLL : 100) + 100;
 
 /**
  * Each scene after the first pulls up 100svh over the one before (-mt), so its
  * card rises over a scene that is still pinned. The pinning itself is plain
- * `position: sticky`. The first scene carries the hero on top instead.
+ * `position: sticky`. The first scene carries the hero on top instead, and the
+ * last the outro into Contact.
  */
 export function ProjectScenes() {
 	return (
@@ -39,10 +42,37 @@ function Scene({ project, index }: { project: Project; index: number }) {
 	const ref = useRef<HTMLDivElement>(null);
 	const reduced = useReducedMotion();
 	const first = index === 0;
+	const last = index === projects.length - 1;
 	const settle = first ? INTRO_SCROLL : 0;
+	const outroStart = settle + FILL_END + HOLD;
 
 	useGSAP(
 		() => {
+			// Leaving, for the last: the copy clears as the outro's sheet closes in,
+			// hidden (autoAlpha) so it takes no clicks or focus under it. With motion
+			// it clears sooner and the image keeps pushing in behind the letters.
+			// Ends at "bottom bottom", the page end, like the outro.
+			if (last) {
+				const leaving = gsap
+					.timeline({
+						defaults: { ease: "none" },
+						scrollTrigger: {
+							trigger: ref.current,
+							start: `top ${-outroStart}%`,
+							end: "bottom bottom",
+							scrub,
+						},
+					})
+					.to({}, { duration: 1 }, 0)
+					.to(
+						"[data-copy]",
+						{ autoAlpha: 0, duration: reduced ? 0.4 : 0.12 },
+						0,
+					);
+				if (!reduced)
+					leaving.to("[data-card]", { scale: 1.08, duration: 1 }, 0);
+			}
+
 			if (reduced) {
 				// Reduced motion: no movement, the first scene's copy just fades in after the hero.
 				if (first) {
@@ -130,7 +160,7 @@ function Scene({ project, index }: { project: Project; index: number }) {
 			ref={ref}
 			data-scene
 			className={cn("relative", !first && "-mt-[100svh]")}
-			style={{ height: `${sceneHeight(settle)}svh` }}
+			style={{ height: `${sceneHeight(settle, last)}svh` }}
 		>
 			<div className="sticky top-0 h-svh overflow-hidden">
 				<div data-card className="absolute inset-0">
@@ -144,7 +174,10 @@ function Scene({ project, index }: { project: Project; index: number }) {
 					<div data-shade className="absolute inset-0 bg-dusk opacity-0" />
 				</div>
 				{first && <Hero />}
-				<div className="relative flex h-full flex-col items-center justify-end gap-4 px-5 pb-16 text-center md:pb-20">
+				<div
+					data-copy
+					className="relative flex h-full flex-col items-center justify-end gap-4 px-5 pb-16 text-center md:pb-20"
+				>
 					<p data-detail className="eyebrow">
 						{String(index + 1).padStart(2, "0")} — {project.year}
 					</p>
@@ -167,6 +200,7 @@ function Scene({ project, index }: { project: Project; index: number }) {
 					</Link>
 				</div>
 			</div>
+			{last && <Outro start={outroStart} />}
 		</div>
 	);
 }
