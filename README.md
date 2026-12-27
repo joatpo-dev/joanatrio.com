@@ -1,6 +1,6 @@
 # joanatrio.com
 
-Scroll-driven portfolio built with TanStack Start, Tailwind CSS v4, GSAP and Lenis.
+Joan Atrio's scroll-driven personal website, built with TanStack Start, Tailwind CSS v4, GSAP, Lenis and WebGL.
 
 ## Getting started
 
@@ -23,10 +23,32 @@ Run `pnpm check --write` to apply Biome's fixes.
 
 ## Layout
 
-- `src/routes/`: file routes. Files prefixed with `-` sit next to the route that uses them and are ignored by the router (`-index.hero.tsx` and `-index.scenes.tsx` belong to the home page).
-- `src/components/`: components shared across routes.
-- `src/lib/`: site content (`site.ts`), SEO tags, the motion setup and the loader→hero handoff.
-- `src/hooks/`: React hooks.
-- `src/styles/app.css`: Tailwind theme tokens and the shared utilities (`pill`, `link`, `eyebrow`, `zoom`, `ghost-fill`).
+The site is one page.
 
-Projects, pages and contact details all live in `src/lib/site.ts`. The nav, the sitemap and the project routes read from it.
+- `src/routes/`: file routes. Files prefixed with `-` belong to the route next to them and are ignored by the router. The home page is `-index.film.tsx`, `-index.story.tsx` and `-index.ending.tsx` (the links and the footer), with the scroll positions they share in `-index.timeline.ts`.
+- `src/lib/`: content (`site.ts`, `story.ts`), SEO tags, and the drawings: the spiral (`ribbon.ts`) and the footer's character with its band (`figure.ts`).
+- `src/hooks/`, `src/components/`: shared React parts.
+- `src/lib/gsap.ts`: import GSAP from here, so its plugins are registered.
+- `src/styles/app.css`: colours, spacing and the `stacked` (portrait) and `short` (landscape phone) variants.
+- `public/story/`: the spiral's photos and clips. Each clip needs a `.webp` with the same name, its first frame.
+
+## Look
+
+- **Colours:** bone on dark brown, with taupe for the footer alone. They live in `@theme` in `src/styles/app.css`. No other colours: only the photos and clips bring some. A change there also goes in `ribbon.ts`, `figure.ts`, `favicon.svg`, `site.webmanifest` and the `theme-color` tag.
+- **Backgrounds** are plain: no patterns, letters or pictures behind the content.
+- **The bone bar** is the site's one gesture. It marks a link, then becomes the band around the eyes of the footer's character. No effects that appear in only one place.
+
+## Motion
+
+- **Scroll:** a section's animation is a GSAP timeline passed to `followScroll`, where one second is one screen of scroll. Lenis smooths the wheel, and `-index.checkpoints.ts` decides where scrolling rests.
+- **Set-up:** `useMotion` runs it, again when the visitor changes their "reduce motion" setting, and undoes it.
+- **First positions** of animated elements are `.set()` steps in the timeline. GSAP loses those of nested `from()` steps when the window is resized.
+
+## Changing the content
+
+- **Texts, links and email:** `src/lib/site.ts` and `src/lib/story.ts`.
+- **A photo or clip on the spiral:** add the file to `public/story/` and its line to a theme in `src/lib/story.ts`. Lines that use `stock()` are free placeholders.
+
+## Hosting
+
+Safari only plays videos from hosts that answer range requests. Vercel, Netlify and Cloudflare do. The Node server behind `pnpm start` doesn't, so put a CDN in front of it.

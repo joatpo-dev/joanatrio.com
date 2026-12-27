@@ -1,6 +1,6 @@
 {
-	"name": "personal-portfolio",
-	"description": "joanatrio.com, scroll-driven personal portfolio on TanStack Start",
+	"name": "joanatrio.com",
+	"description": "joanatrio.com, scroll-driven personal website on TanStack Start",
 	"private": true,
 	"type": "module",
 	"scripts": {
