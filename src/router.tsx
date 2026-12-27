@@ -10,6 +10,5 @@ export function getRouter() {
 		defaultErrorComponent: GlobalError,
 		defaultNotFoundComponent: NotFound,
 		scrollRestoration: true,
-		defaultViewTransition: true,
 	});
 }

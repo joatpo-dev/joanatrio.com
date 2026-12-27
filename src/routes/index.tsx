@@ -1,17 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { seo } from "@/lib/seo";
-import { projects } from "@/lib/site";
-import { ProjectScenes } from "./-index.scenes";
+import { site } from "@/lib/site";
 
 export const Route = createFileRoute("/")({
-	head: () => seo({ path: "/", image: projects[0]?.image }),
+	head: () => seo({ path: "/" }),
 	component: Home,
 });
 
 function Home() {
 	return (
 		<main>
-			<ProjectScenes />
+			<h1>{site.name}</h1>
 		</main>
 	);
 }
