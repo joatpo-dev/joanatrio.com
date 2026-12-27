@@ -1,7 +1,7 @@
 import { site } from "@/lib/site";
 
-/** Absolute URL on the site's domain, for canonical links, og:url and the sitemap. */
-export const absoluteUrl = (path: string) => new URL(path, site.url).href;
+/** Absolute URL on the site's domain, for canonical links and social cards. */
+const absoluteUrl = (path: string) => new URL(path, site.url).href;
 
 /**
  * A route's `head`: title, description and social card tags, plus og:url and a
@@ -9,8 +9,8 @@ export const absoluteUrl = (path: string) => new URL(path, site.url).href;
  */
 export function seo({
 	title,
-	description = `${site.role}. ${site.status}.`,
-	image,
+	description = site.description,
+	image = absoluteUrl("/og.jpg"),
 	path,
 }: {
 	/** Page title, e.g. `Projects`; the site name is appended. Defaults to the site name alone. */
@@ -30,21 +30,14 @@ export function seo({
 			{ name: "description", content: description },
 			{ name: "twitter:title", content: fullTitle },
 			{ name: "twitter:description", content: description },
-			{
-				name: "twitter:card",
-				content: image ? "summary_large_image" : "summary",
-			},
+			{ name: "twitter:card", content: "summary_large_image" },
 			{ property: "og:type", content: "website" },
 			{ property: "og:site_name", content: site.name },
 			{ property: "og:title", content: fullTitle },
 			{ property: "og:description", content: description },
 			...(url ? [{ property: "og:url", content: url }] : []),
-			...(image
-				? [
-						{ name: "twitter:image", content: image },
-						{ property: "og:image", content: image },
-					]
-				: []),
+			{ name: "twitter:image", content: image },
+			{ property: "og:image", content: image },
 		],
 		links: url ? [{ rel: "canonical", href: url }] : [],
 	};

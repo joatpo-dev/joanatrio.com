@@ -1,55 +1,36 @@
-// Placeholder content: swap names, links and images for real ones.
 export const site = {
 	url: "https://joanatrio.com",
 	name: "Joan Atrio",
-	initials: "JA",
-	role: "Developer & creator",
-	status: "Building things for the web",
-	email: "hello@example.com",
-	links: [
-		{ label: "GitHub", href: "https://github.com/" },
-		{ label: "LinkedIn", href: "https://www.linkedin.com/" },
-		{ label: "YouTube", href: "https://www.youtube.com/" },
-	],
+	description:
+		"Front-end developer based in Barcelona. Web in React, mobile in Flutter.",
+	email: "joanatriopozo123@gmail.com",
 };
 
-/** Top-level pages, in menu order. The sitemap lists these plus every project. */
-export const pages = [
-	{ to: "/", label: "Home" },
-	{ to: "/projects", label: "Projects" },
-	{ to: "/contact", label: "Contact" },
-] as const;
-
-export type Project = {
-	slug: string;
-	title: string;
-	summary: string;
-	year: string;
-	tags: string[];
+export type Network = {
+	name: string;
+	handle: string;
 	url: string;
-	image: string;
+	/** Used as a mask, so it takes the text colour. */
+	icon: string;
 };
 
-export const placeholderImage = (seed: string) =>
-	`https://picsum.photos/seed/${seed}/1600/1000`;
-
-export const projects: Project[] = [
+export const networks: Network[] = [
 	{
-		slug: "northwind",
-		title: "Northwind",
-		summary: "A placeholder project about tools that make data feel lighter.",
-		year: "2026",
-		tags: ["Web app", "Design"],
-		url: "https://example.com",
-		image: placeholderImage("northwind"),
+		name: "YouTube",
+		handle: "@JoanAtrio",
+		url: "https://www.youtube.com/@JoanAtrio",
+		icon: "/icons/youtube.svg",
 	},
 	{
-		slug: "harbor",
-		title: "Harbor",
-		summary: "A placeholder project about calm interfaces for busy teams.",
-		year: "2025",
-		tags: ["Product", "Frontend"],
-		url: "https://example.com",
-		image: placeholderImage("harbor"),
+		name: "LinkedIn",
+		handle: "joan-atrio-pozo",
+		url: "https://www.linkedin.com/in/joan-atrio-pozo/",
+		icon: "/icons/linkedin.svg",
+	},
+	{
+		name: "GitHub",
+		handle: "joatpo-dev",
+		url: "https://github.com/joatpo-dev",
+		icon: "/icons/github.svg",
 	},
 ];
