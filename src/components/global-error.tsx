@@ -5,7 +5,7 @@ export function GlobalError({ error }: ErrorComponentProps) {
 	const router = useRouter();
 
 	return (
-		<main className="space-y-4 px-5 pt-32 md:px-10">
+		<main className="min-h-lvh space-y-4 bg-brown px-gutter pt-32">
 			<ErrorComponent error={error} />
 			<div className="flex gap-4">
 				<button

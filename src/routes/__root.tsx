@@ -13,7 +13,7 @@ export const Route = createRootRoute({
 				// Edge to edge on phones with a notch; the page margins clear it.
 				content: "width=device-width, initial-scale=1, viewport-fit=cover",
 			},
-			{ name: "theme-color", content: "#16141c" },
+			{ name: "theme-color", content: "#211d17" },
 			...seo().meta,
 		],
 		links: [
