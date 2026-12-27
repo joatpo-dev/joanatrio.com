@@ -6,6 +6,7 @@ import { measureScreen } from "@/lib/layout";
 import { clamp, easeInOut } from "@/lib/math";
 import { Ribbon } from "@/lib/ribbon";
 import { themes } from "@/lib/story";
+import { Ending } from "./-index.ending";
 import {
 	EXIT,
 	followScroll,
@@ -24,7 +25,8 @@ const DRIFT = 0.27;
 const GONE = LINKS_START + 0.5 * EXIT;
 
 /**
- * The three themes on a turning spiral. At the end it fades out in place.
+ * The three themes on a turning spiral. At the end it fades out in place, and
+ * the links and the footer come in behind it.
  */
 export function Story() {
 	const stageRef = useRef<HTMLDivElement>(null);
@@ -134,6 +136,7 @@ export function Story() {
 			style={{ height: `${STORY_HEIGHT * 100}lvh` }}
 		>
 			<div className="sticky top-0 h-lvh overflow-clip bg-brown">
+				<Ending />
 				<div
 					ref={stageRef}
 					className="absolute inset-0 overflow-clip bg-brown will-change-[transform,opacity]"
