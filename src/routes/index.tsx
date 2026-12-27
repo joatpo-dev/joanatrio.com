@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { seo } from "@/lib/seo";
-import { site } from "@/lib/site";
+import { Film } from "./-index.film";
 
 export const Route = createFileRoute("/")({
 	head: () => seo({ path: "/" }),
@@ -10,7 +10,7 @@ export const Route = createFileRoute("/")({
 function Home() {
 	return (
 		<main>
-			<h1>{site.name}</h1>
+			<Film />
 		</main>
 	);
 }
