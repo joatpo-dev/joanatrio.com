@@ -17,7 +17,10 @@ export function Name({ hidden }: { hidden?: boolean }) {
 	);
 
 	return (
-		<span className="wordmark absolute inset-0 stacked:text-[min(23vw,17lvh)] text-[min(14.5vw,25lvh)]">
+		<span
+			aria-hidden
+			className="wordmark absolute inset-0 stacked:text-[min(23vw,17lvh)] text-[min(14.5vw,25lvh)]"
+		>
 			<span
 				className={cn(
 					word,

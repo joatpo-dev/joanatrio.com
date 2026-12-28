@@ -140,7 +140,8 @@ export function Film() {
 						</video>
 						<div data-shade className="absolute inset-0 bg-brown opacity-0" />
 					</div>
-					<h1 aria-label={site.name}>
+					<h1>
+						<span className="sr-only">{site.name}</span>
 						<Name />
 					</h1>
 				</div>

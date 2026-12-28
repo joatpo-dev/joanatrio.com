@@ -1,6 +1,10 @@
 import type { CSSProperties } from "react";
+import { cn } from "@/lib/utils";
 
-// Letters animation function component to be reused
+/**
+ * Letters that move one by one. CSS draws them, so they aren't text: put the
+ * words next to them in an `sr-only` element, for search engines and screen readers.
+ */
 export function Letters({
 	text,
 	from = 0,
@@ -16,9 +20,7 @@ export function Letters({
 			key={index}
 			data-letter={letter}
 			style={{ "--i": from + index } as CSSProperties}
-			className={className}
-		>
-			{letter}
-		</span>
+			className={cn("before:content-[attr(data-letter)]", className)}
+		/>
 	));
 }

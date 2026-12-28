@@ -160,10 +160,8 @@ export function Story() {
 									data-state={index === current ? "current" : state}
 									className="theme absolute inset-y-0 stacked:right-gutter left-gutter flex stacked:w-auto w-[38vw] flex-col items-start stacked:justify-end justify-center short:pt-10 stacked:pb-[calc(var(--spacing-bar)+clamp(14px,2.6lvh,40px))]"
 								>
-									<h2
-										aria-label={theme.title}
-										className="title -ml-[0.045em] stacked:text-[min(10.6vw,6.2lvh)] text-[min(5.6vw,12lvh)]"
-									>
+									<h2 className="title -ml-[0.045em] stacked:text-[min(10.6vw,6.2lvh)] text-[min(5.6vw,12lvh)]">
+										<span className="sr-only">{theme.title}</span>
 										{words.map((word, nth) => (
 											<span key={word} aria-hidden>
 												{nth > 0 && " "}
