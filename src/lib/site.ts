@@ -2,7 +2,7 @@ export const site = {
 	url: "https://joanatrio.com",
 	name: "Joan Atrio",
 	description:
-		"Front-end developer based in Barcelona. Web in React, mobile in Flutter.",
+		"Joan Atrio is a programmer from Barcelona who is building Rounds, an interval timer app. Follow the process on YouTube, LinkedIn and GitHub.",
 	email: "joanatriopozo123@gmail.com",
 };
 

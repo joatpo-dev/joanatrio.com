@@ -18,7 +18,8 @@ export type Media = {
 export type Theme = {
 	title: string;
 	text: string;
-	notes: { label: string; detail: string }[];
+	/** Short rows under the text. */
+	notes?: { label: string; detail: string }[];
 	middle: Media[];
 	above: Media[];
 	below: Media[];
@@ -46,11 +47,7 @@ const stockMain = main;
 export const themes: Theme[] = [
 	{
 		title: "My story",
-		text: "Front-end developer based in Barcelona.",
-		notes: [
-			{ label: "Web", detail: "React" },
-			{ label: "Mobile", detail: "Flutter" },
-		],
+		text: "Joan Atrio is a programmer from Barcelona.",
 		middle: [
 			photo("pull", 0.562, 0.9),
 			stockMain("story"),
@@ -66,12 +63,7 @@ export const themes: Theme[] = [
 	},
 	{
 		title: "Working at a startup",
-		text: "Front-end developer at dropick: parcel pick-up in local shops.",
-		notes: [
-			{ label: "Partner app", detail: "Flutter" },
-			{ label: "Dashboards", detail: "React" },
-			{ label: "Website", detail: "React" },
-		],
+		text: "Programmer at dropick: parcel pick-up in local shops.",
 		middle: [stockMain("startup"), stock("sagrada", 0.94, 0.7)],
 		above: [
 			stock("tower", 0.8),
@@ -84,7 +76,7 @@ export const themes: Theme[] = [
 		title: "Building from scratch",
 		text: "Personal projects, designed and developed end to end.",
 		notes: [
-			{ label: "Rounds", detail: "Interval timer" },
+			{ label: "Rounds", detail: "Interval timer app" },
 			{ label: "This website", detail: "Design and code" },
 		],
 		middle: [main("scratch"), photo("wall", 0.751, 0.9)],

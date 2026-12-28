@@ -182,19 +182,21 @@ export function Story() {
 									<p className="theme-details mt-[clamp(8px,1.8lvh,18px)] max-w-[18em] stacked:max-w-[24em] text-pretty font-semibold text-lead leading-[1.35]">
 										{theme.text}
 									</p>
-									<ul className="theme-details mt-[clamp(12px,3.6lvh,34px)] stacked:mt-[clamp(10px,1.6lvh,24px)] w-full max-w-90 stacked:max-w-120">
-										{theme.notes.map(({ label, detail }) => (
-											<li
-												key={label}
-												className="flex items-baseline justify-between gap-3.5 border-hair border-t py-[clamp(5px,1.2lvh,11px)] font-[680] text-[clamp(1rem,1.25vw,1.1875rem)] tracking-[-0.025em]"
-											>
-												{label}
-												<span className="text-right font-[560] text-[clamp(0.875rem,1.05vw,1rem)] tracking-[-0.01em]">
-													{detail}
-												</span>
-											</li>
-										))}
-									</ul>
+									{theme.notes && (
+										<ul className="theme-details mt-[clamp(12px,3.6lvh,34px)] stacked:mt-[clamp(10px,1.6lvh,24px)] w-full max-w-90 stacked:max-w-120">
+											{theme.notes.map(({ label, detail }) => (
+												<li
+													key={label}
+													className="flex items-baseline justify-between gap-3.5 border-hair border-t py-[clamp(5px,1.2lvh,11px)] font-[680] text-[clamp(1rem,1.25vw,1.1875rem)] tracking-[-0.025em]"
+												>
+													{label}
+													<span className="text-right font-[560] text-[clamp(0.875rem,1.05vw,1rem)] tracking-[-0.01em]">
+														{detail}
+													</span>
+												</li>
+											))}
+										</ul>
+									)}
 								</li>
 							);
 						})}

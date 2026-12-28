@@ -47,7 +47,7 @@ The site is one page.
 
 ## Changing the content
 
-- **Texts, links and email:** `src/lib/site.ts` and `src/lib/story.ts`.
+- **Texts, links and email:** `src/lib/site.ts` and `src/lib/story.ts`. The texts stay general: the role and the tech stack belong in a CV.
 - **A photo or clip on the spiral:** add the file to `public/story/` and its line to a theme in `src/lib/story.ts`. Lines that use `stock()` are free placeholders.
 
 ## Hosting
