@@ -3,6 +3,10 @@ export const site = {
 	name: "Joan Atrio",
 	description:
 		"Joan Atrio is a programmer from Barcelona who is building Rounds, an interval timer app. Follow the process on YouTube, LinkedIn and GitHub.",
+	job: "Programmer",
+	employer: "dropick",
+	city: "Barcelona",
+	app: { name: "Rounds", description: "Interval timer app" },
 	email: "joanatriopozo123@gmail.com",
 };
 

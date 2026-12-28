@@ -47,7 +47,7 @@ The site is one page.
 
 ## Changing the content
 
-- **Texts, links and email:** `src/lib/site.ts` and `src/lib/story.ts`. The texts stay general: the role and the tech stack belong in a CV.
+- **Texts, links and email:** `src/lib/site.ts` and `src/lib/story.ts`. Search engines get Joan's job, employer, city and app from `site.ts`: they must say the same as the story. The texts stay general: the role and the tech stack belong in a CV.
 - **Icon and social card:** bone on brown in the lettering of the name, like the site. `og.jpg` is the home screen as a card. `favicon.svg` has its letters as shapes, so no font is needed, plus PNG copies of it for Google, phones and the manifest: `icon-96.png`, `icon-192.png`, `icon-512.png` and `apple-touch-icon.png` (180 px, square corners).
 - **A photo or clip on the spiral:** add the file to `public/story/` and its line to a theme in `src/lib/story.ts`. Lines that use `stock()` are free placeholders.
 

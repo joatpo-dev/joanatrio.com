@@ -1,7 +1,7 @@
 import { site } from "@/lib/site";
 
 /** Absolute URL on the site's domain, for canonical links and social cards. */
-const absoluteUrl = (path: string) => new URL(path, site.url).href;
+export const absoluteUrl = (path: string) => new URL(path, site.url).href;
 
 /**
  * A route's `head`: title, description and social card tags, plus og:url and a

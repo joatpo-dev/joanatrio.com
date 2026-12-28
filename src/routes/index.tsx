@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
-import { seo } from "@/lib/seo";
+import { absoluteUrl, seo } from "@/lib/seo";
+import { networks, site } from "@/lib/site";
 import { useCheckpoints } from "./-index.checkpoints";
 import { Film } from "./-index.film";
 import { Loader } from "./-index.loader";
@@ -9,7 +10,55 @@ import { Nav } from "./-index.nav";
 import { Story } from "./-index.story";
 
 export const Route = createFileRoute("/")({
-	head: () => seo({ path: "/" }),
+	head: () => {
+		const home = absoluteUrl("/");
+		// Who the site is about, for search engines. Only what the page also says.
+		const structuredData = {
+			"@context": "https://schema.org",
+			"@graph": [
+				{
+					"@type": "WebSite",
+					"@id": `${home}#website`,
+					url: home,
+					name: site.name,
+					alternateName: new URL(home).host,
+				},
+				{
+					"@type": "ProfilePage",
+					"@id": `${home}#page`,
+					url: home,
+					name: site.name,
+					isPartOf: { "@id": `${home}#website` },
+					mainEntity: {
+						"@type": "Person",
+						"@id": `${home}#joan`,
+						name: site.name,
+						alternateName: networks.map(({ handle }) => handle),
+						url: home,
+						description: site.description,
+						image: absoluteUrl("/og.jpg"),
+						jobTitle: site.job,
+						worksFor: { "@type": "Organization", name: site.employer },
+						address: {
+							"@type": "PostalAddress",
+							addressLocality: site.city,
+						},
+						brand: { "@type": "Brand", ...site.app },
+						sameAs: networks.map(({ url }) => url),
+					},
+				},
+			],
+		};
+		return {
+			...seo({ path: "/" }),
+			scripts: [
+				{
+					type: "application/ld+json",
+					children: JSON.stringify(structuredData),
+				},
+			],
+		};
+	},
 	component: Home,
 });
 
@@ -23,9 +72,9 @@ function Home() {
 
 	return (
 		<>
-			<p role="status" className="sr-only">
+			<div role="status" data-nosnippet className="sr-only">
 				{loading ? "Loading" : "Loaded"}
-			</p>
+			</div>
 			{loading && <Loader onDone={() => setLoading(false)} />}
 			<div inert={loading}>
 				<Nav />

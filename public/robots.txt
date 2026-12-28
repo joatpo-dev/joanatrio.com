@@ -1,3 +1,4 @@
+# Every crawler is welcome, also those of AI search and AI training.
 User-agent: *
 Allow: /
 

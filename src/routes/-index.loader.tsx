@@ -224,6 +224,7 @@ export function Loader({ onDone }: { onDone: () => void }) {
 			ref={rootRef}
 			data-loader
 			data-lenis-prevent
+			data-nosnippet
 			aria-hidden
 			className="fixed inset-x-0 top-0 z-10 noscript:hidden h-lvh touch-none overflow-clip bg-brown"
 		>
