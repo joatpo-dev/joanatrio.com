@@ -1,14 +1,11 @@
 import { useRef } from "react";
-import { Letters } from "@/components/letters";
 import { useMotion } from "@/hooks/use-motion";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { measureScreen, stackedQuery } from "@/lib/layout";
 import { easeInOut } from "@/lib/math";
 import { site } from "@/lib/site";
-import { cn } from "@/lib/utils";
+import { firstName, Name } from "./-index.name";
 import { FILM_HEIGHT, followScroll, MEET, STORY_TOP } from "./-index.timeline";
-
-const [first = "", last = ""] = site.name.split(" ");
 
 /**
  * The home screen. The film grows to the whole screen while the name travels
@@ -62,7 +59,7 @@ export function Film() {
 				grow = (width * (stacked ? 0.88 : 0.64)) / line;
 				let x = (width - line * grow) / 2;
 				paths = boxes.map((box, index) => {
-					if (index === first.length) x += gap * grow;
+					if (index === firstName.length) x += gap * grow;
 					const path = {
 						x: x - (box.left - origin.left),
 						y: (height - box.height * grow) / 2 - (box.top - origin.top),
@@ -85,9 +82,6 @@ export function Film() {
 		});
 		return () => video.pause();
 	}, sceneRef);
-
-	const word = "absolute flex leading-[0.88]";
-	const letter = "origin-top-left will-change-transform";
 
 	return (
 		<section
@@ -130,27 +124,8 @@ export function Film() {
 						</video>
 						<div data-shade className="absolute inset-0 bg-brown opacity-0" />
 					</div>
-					<h1
-						aria-label={site.name}
-						className="wordmark absolute inset-0 stacked:text-[min(23vw,17lvh)] text-[min(14.5vw,25lvh)]"
-					>
-						{/* One word in each corner. */}
-						<span
-							className={cn(
-								word,
-								"short:top-14 top-[clamp(74px,10lvh,96px)] left-gutter -ml-[0.04em]",
-							)}
-						>
-							<Letters text={first} className={letter} />
-						</span>
-						<span
-							className={cn(
-								word,
-								"right-gutter bottom-[calc(var(--spacing-bar)+clamp(14px,2.4lvh,26px))]",
-							)}
-						>
-							<Letters text={last} className={letter} />
-						</span>
+					<h1 aria-label={site.name}>
+						<Name />
 					</h1>
 				</div>
 				<p
