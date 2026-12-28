@@ -44,8 +44,7 @@ const FASTER = 1.4; // how much further the outer bands travel per theme
 const REACH = 4.4; // how much of a band is drawn on each side of the front
 const LIFT = 0.084; // how far a hovered photo comes forward
 
-// Theme distance from the front at which a clip starts loading, and playing.
-const LOAD_WITHIN = 1.3;
+/** Theme distance from the front at which a clip starts playing. */
 const PLAY_WITHIN = 0.75;
 
 type Photo = Media & {
@@ -344,35 +343,45 @@ export class Ribbon {
 	}
 
 	/**
-	 * Runs the clips near `position` and pauses the rest, or all of them with
-	 * null. Each new frame replaces the photo that stood in for it.
+	 * Loads the clips, in the order the visitor meets them. Each new frame
+	 * replaces the photo that stood in for it.
 	 */
+	loadClips() {
+		if (this.#listeners.signal.aborted) return;
+		const clips = this.#photos
+			.filter(({ main }) => main || this.#options.clips === "all")
+			.sort(
+				(a, b) =>
+					a.theme - b.theme || Number(b.main ?? 0) - Number(a.main ?? 0),
+			);
+		for (const photo of clips) {
+			if (!photo.video) continue;
+			const player = document.createElement("video");
+			player.muted = true;
+			player.loop = true;
+			player.playsInline = true;
+			player.preload = "auto";
+			player.src = photo.video;
+			photo.player = player;
+			const waitForFrame = () => {
+				if (!("requestVideoFrameCallback" in player)) return;
+				player.requestVideoFrameCallback(() => {
+					if (this.#listeners.signal.aborted) return;
+					photo.fresh = true;
+					this.#options.onChange();
+					waitForFrame();
+				});
+			};
+			waitForFrame();
+		}
+		this.#options.onChange();
+	}
+
+	/** Runs the clips near `position` and pauses the rest, or all of them with null. */
 	play(position: number | null) {
 		for (const photo of this.#photos) {
-			if (!photo.video) continue;
-			if (this.#options.clips === "main" && !photo.main) continue;
-			const distance =
-				position === null ? Infinity : Math.abs(position - photo.theme);
-			if (!photo.player && distance < LOAD_WITHIN) {
-				const player = document.createElement("video");
-				player.muted = true;
-				player.loop = true;
-				player.playsInline = true;
-				player.preload = "auto";
-				player.src = photo.video;
-				photo.player = player;
-				const waitForFrame = () => {
-					if (!("requestVideoFrameCallback" in player)) return;
-					player.requestVideoFrameCallback(() => {
-						if (this.#listeners.signal.aborted) return;
-						photo.fresh = true;
-						this.#options.onChange();
-						waitForFrame();
-					});
-				};
-				waitForFrame();
-			}
-			const playing = distance < PLAY_WITHIN;
+			const playing =
+				position !== null && Math.abs(position - photo.theme) < PLAY_WITHIN;
 			if (!photo.player || playing === photo.playing) continue;
 			photo.playing = playing;
 			// Refused in low power mode; the photo stays.

@@ -25,7 +25,7 @@ Run `pnpm check --write` to apply Biome's fixes.
 
 The site is one page.
 
-- `src/routes/`: file routes. Files prefixed with `-` belong to the route next to them and are ignored by the router. The home page is `-index.film.tsx`, `-index.story.tsx` and `-index.ending.tsx` (the links and the footer), with the scroll positions they share in `-index.timeline.ts`.
+- `src/routes/`: file routes. Files prefixed with `-` belong to the route next to them and are ignored by the router. The home page is `-index.loader.tsx` (the loading screen), `-index.film.tsx`, `-index.story.tsx` and `-index.ending.tsx` (the links and the footer), with the scroll positions they share in `-index.timeline.ts`.
 - `src/lib/`: content (`site.ts`, `story.ts`), SEO tags, and the drawings: the spiral (`ribbon.ts`), the bone band (`band.ts`) and the footer's character that wears it (`figure.ts`).
 - `src/hooks/`, `src/components/`: shared React parts.
 - `src/lib/gsap.ts`: import GSAP from here, so its plugins are registered.
@@ -36,10 +36,11 @@ The site is one page.
 
 - **Colours:** bone on dark brown, with taupe for the footer alone. They live in `@theme` in `src/styles/app.css`. No other colours: only the photos and clips bring some. A change there also goes in `ribbon.ts`, `band.ts`, `favicon.svg`, `site.webmanifest` and the `theme-color` tag.
 - **Backgrounds** are plain: no patterns, letters or pictures behind the content.
-- **The bone bar** is the site's one gesture. It marks a link, then becomes the band around the eyes of the footer's character. No effects that appear in only one place.
+- **The bone bar** is the site's one gesture. On slow connections it opens the site as the band that closes while everything loads and unrolls into the film's frame. At the end it marks a link, then becomes the band around the eyes of the footer's character. No effects that appear in only one place.
 
 ## Motion
 
+- **Loading:** the page opens once the film can play without stopping and every photo and the lettering have arrived, or after 10 seconds. The band only shows when that takes over 1.5 seconds. A film that isn't ready by then stays a still picture until it can play. The spiral's clips load after that, behind their photos.
 - **Scroll:** a section's animation is a GSAP timeline passed to `followScroll`, where one second is one screen of scroll. Lenis smooths the wheel, and `-index.checkpoints.ts` decides where scrolling rests.
 - **Set-up:** `useMotion` runs it, again when the visitor changes their "reduce motion" setting, and undoes it.
 - **First positions** of animated elements are `.set()` steps in the timeline. GSAP loses those of nested `from()` steps when the window is resized.

@@ -81,6 +81,11 @@
   letter-spacing: -0.025em;
 }
 
+/* The line at the bottom left of the home screen. */
+@utility cue {
+  @apply absolute bottom-[calc(var(--spacing-bar)+clamp(22px,3.4lvh,34px))] left-gutter font-[550] text-[0.9375rem] text-soft;
+}
+
 @utility underline-grow {
   background: linear-gradient(currentColor, currentColor) no-repeat 0 calc(100% - 9px) / 0 1.5px;
   @apply transition-[background-size] hover:bg-size-[100%_1.5px];
@@ -142,6 +147,25 @@
 
   .theme[data-state='past'] .theme-letter {
     transform: translateY(-125%);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* While the loading screen covers the page. Without scripts it never shows. */
+@media (scripting: enabled) {
+  :root:has([data-loader]) {
+    overflow: hidden;
+    /* Room for the scrollbar, so nothing moves when it comes. */
+    scrollbar-gutter: stable;
+
+    & nav {
+      opacity: 0;
+    }
   }
 }
 

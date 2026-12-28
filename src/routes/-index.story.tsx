@@ -7,6 +7,7 @@ import { clamp, easeInOut } from "@/lib/math";
 import { Ribbon } from "@/lib/ribbon";
 import { themes } from "@/lib/story";
 import { Ending } from "./-index.ending";
+import { opened } from "./-index.loader";
 import {
 	EXIT,
 	followScroll,
@@ -53,6 +54,7 @@ export function Story() {
 		});
 
 		if (!reduced) {
+			opened.then(() => ribbon.loadClips());
 			const rest = GONE - (STORY_TOP + LAST * STEP);
 			const turning = gsap
 				.timeline({ defaults: { ease: "none" }, onUpdate: redraw })

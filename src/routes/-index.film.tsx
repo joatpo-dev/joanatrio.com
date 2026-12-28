@@ -70,17 +70,32 @@ export function Film() {
 			},
 		});
 
-		if (reduced) return;
+		if (reduced) {
+			video.pause();
+			return;
+		}
+		let inView = false;
+		const follow = () => {
+			if (!inView) video.pause();
+			// Never before it can play without stopping; until then the picture stays.
+			else if (video.readyState === video.HAVE_ENOUGH_DATA) {
+				// Refused in low power mode.
+				video.play().catch(() => {});
+			}
+		};
+		video.oncanplaythrough = follow;
 		ScrollTrigger.create({
 			start: -1,
 			end: `+=${STORY_TOP * 100}%`,
 			onToggle({ isActive }) {
-				// Refused in low power mode; the picture stays.
-				if (isActive) video.play().catch(() => {});
-				else video.pause();
+				inView = isActive;
+				follow();
 			},
 		});
-		return () => video.pause();
+		return () => {
+			video.oncanplaythrough = null;
+			video.pause();
+		};
 	}, sceneRef);
 
 	return (
@@ -108,6 +123,7 @@ export function Film() {
 							/>
 						</picture>
 						<video
+							autoPlay
 							muted
 							loop
 							playsInline
@@ -128,10 +144,7 @@ export function Film() {
 						<Name />
 					</h1>
 				</div>
-				<p
-					data-cue
-					className="absolute bottom-[calc(var(--spacing-bar)+clamp(22px,3.4lvh,34px))] left-gutter font-[550] text-[0.9375rem] text-soft"
-				>
+				<p data-cue className="cue">
 					Scroll
 				</p>
 			</div>
