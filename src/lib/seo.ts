@@ -10,18 +10,17 @@ const absoluteUrl = (path: string) => new URL(path, site.url).href;
 export function seo({
 	title,
 	description = site.description,
-	image = absoluteUrl("/og.jpg"),
 	path,
 }: {
 	/** Page title, e.g. `Projects`; the site name is appended. Defaults to the site name alone. */
 	title?: string;
 	description?: string;
-	/** Absolute image URL; social cards ignore relative ones. */
-	image?: string;
 	/** Page path, e.g. `/projects`. */
 	path?: string;
 } = {}) {
 	const fullTitle = title ? `${title} — ${site.name}` : site.name;
+	const image = absoluteUrl("/og.jpg");
+	const imageAlt = `${site.name}, the name around a photo of Joan training outdoors`;
 	const url = path ? absoluteUrl(path) : undefined;
 
 	return {
@@ -37,7 +36,11 @@ export function seo({
 			{ property: "og:description", content: description },
 			...(url ? [{ property: "og:url", content: url }] : []),
 			{ name: "twitter:image", content: image },
+			{ name: "twitter:image:alt", content: imageAlt },
 			{ property: "og:image", content: image },
+			{ property: "og:image:width", content: "1200" },
+			{ property: "og:image:height", content: "630" },
+			{ property: "og:image:alt", content: imageAlt },
 		],
 		links: url ? [{ rel: "canonical", href: url }] : [],
 	};

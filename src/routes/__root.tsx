@@ -18,7 +18,10 @@ export const Route = createRootRoute({
 		],
 		links: [
 			{ rel: "stylesheet", href: appCss },
+			// Google's results don't take the SVG.
+			{ rel: "icon", type: "image/png", sizes: "96x96", href: "/icon-96.png" },
 			{ rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+			{ rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
 			{ rel: "manifest", href: "/site.webmanifest" },
 		],
 	}),
