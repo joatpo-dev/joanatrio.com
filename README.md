@@ -26,7 +26,7 @@ Run `pnpm check --write` to apply Biome's fixes.
 The site is one page.
 
 - `src/routes/`: file routes. Files prefixed with `-` belong to the route next to them and are ignored by the router. The home page is `-index.film.tsx`, `-index.story.tsx` and `-index.ending.tsx` (the links and the footer), with the scroll positions they share in `-index.timeline.ts`.
-- `src/lib/`: content (`site.ts`, `story.ts`), SEO tags, and the drawings: the spiral (`ribbon.ts`) and the footer's character with its band (`figure.ts`).
+- `src/lib/`: content (`site.ts`, `story.ts`), SEO tags, and the drawings: the spiral (`ribbon.ts`), the bone band (`band.ts`) and the footer's character that wears it (`figure.ts`).
 - `src/hooks/`, `src/components/`: shared React parts.
 - `src/lib/gsap.ts`: import GSAP from here, so its plugins are registered.
 - `src/styles/app.css`: colours, spacing and the `stacked` (portrait) and `short` (landscape phone) variants.
@@ -34,7 +34,7 @@ The site is one page.
 
 ## Look
 
-- **Colours:** bone on dark brown, with taupe for the footer alone. They live in `@theme` in `src/styles/app.css`. No other colours: only the photos and clips bring some. A change there also goes in `ribbon.ts`, `figure.ts`, `favicon.svg`, `site.webmanifest` and the `theme-color` tag.
+- **Colours:** bone on dark brown, with taupe for the footer alone. They live in `@theme` in `src/styles/app.css`. No other colours: only the photos and clips bring some. A change there also goes in `ribbon.ts`, `band.ts`, `favicon.svg`, `site.webmanifest` and the `theme-color` tag.
 - **Backgrounds** are plain: no patterns, letters or pictures behind the content.
 - **The bone bar** is the site's one gesture. It marks a link, then becomes the band around the eyes of the footer's character. No effects that appear in only one place.
 
