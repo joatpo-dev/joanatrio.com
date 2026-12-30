@@ -9,28 +9,19 @@ export type Screen = {
 	 * stays the same while the bar slides in and out.
 	 */
 	height: number;
-	/** What the address bar covers at the bottom while it shows. */
-	bar: number;
 	/** Portrait layout: the spiral above the text instead of beside it. */
 	stacked: boolean;
 };
 
-/** A CSS length in pixels. */
-function pixels(length: string) {
+export function measureScreen(): Screen {
 	const probe = document.createElement("div");
-	probe.style.cssText = `position:fixed;visibility:hidden;height:${length}`;
+	probe.style.cssText = "position:fixed;visibility:hidden;height:100lvh";
 	document.body.append(probe);
 	const { height } = probe.getBoundingClientRect();
 	probe.remove();
-	return height;
-}
-
-export function measureScreen(): Screen {
-	const height = pixels("100lvh");
 	return {
 		width: document.documentElement.clientWidth,
 		height,
-		bar: height - pixels("100svh"),
 		stacked: matchMedia(stackedQuery).matches,
 	};
 }
