@@ -5,7 +5,9 @@ import { gsap } from "@/lib/gsap";
 import { stackedQuery } from "@/lib/layout";
 import { easeInOut } from "@/lib/math";
 import { themes } from "@/lib/story";
+import { cn } from "@/lib/utils";
 import { pixelRatio } from "@/lib/webgl";
+import { filmFrame } from "./-index.film";
 import { Name } from "./-index.name";
 
 /** Share of the progress that is the film. The pictures are the rest. */
@@ -229,7 +231,9 @@ export function Loader({ onDone }: { onDone: () => void }) {
 			className="fixed inset-x-0 top-0 z-10 noscript:hidden h-lvh touch-none overflow-clip bg-brown"
 		>
 			{/* Exactly over the film's frame. Its shadow hides the rest of the page. */}
-			<div className="absolute inset-0 shadow-[0_0_0_200vmax_var(--color-brown)] [transform:scale(0.4)] stacked:[transform:scale(0.52)]">
+			<div
+				className={cn(filmFrame, "shadow-[0_0_0_200vmax_var(--color-brown)]")}
+			>
 				<div
 					data-cover
 					className="invisible absolute inset-0 origin-right bg-bone"

@@ -4,8 +4,13 @@ import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { measureScreen, stackedQuery } from "@/lib/layout";
 import { easeInOut } from "@/lib/math";
 import { site } from "@/lib/site";
+import { cn } from "@/lib/utils";
 import { firstName, Name } from "./-index.name";
 import { FILM_HEIGHT, followScroll, MEET, STORY_TOP } from "./-index.timeline";
+
+/** Where the film is, at the start of the scroll. It grows to the whole screen. */
+export const filmFrame =
+	"absolute inset-0 [transform:scale(0.4)] stacked:[transform:scale(0.52)]";
 
 /**
  * The home screen. The film grows to the whole screen while the name travels
@@ -84,6 +89,12 @@ export function Film() {
 			}
 		};
 		video.oncanplaythrough = follow;
+		// Its edge would show as a thin line around the film.
+		video.addEventListener(
+			"timeupdate",
+			() => gsap.set("[data-still]", { autoAlpha: 0 }),
+			{ once: true },
+		);
 		ScrollTrigger.create({
 			start: -1,
 			end: `+=${STORY_TOP * 100}%`,
@@ -109,11 +120,10 @@ export function Film() {
 				<div data-scene className="absolute inset-0 will-change-transform">
 					<div
 						data-frame
-						className="absolute inset-0 overflow-hidden will-change-transform [transform:scale(0.4)] stacked:[transform:scale(0.52)]"
+						className={cn(filmFrame, "overflow-hidden will-change-transform")}
 					>
-						{/* Under the film: shows at once, and stays when the film can't play.
-						    The tall film is a free Mixkit clip until Joan has a portrait one. */}
-						<picture>
+						{/* Under the film: shows at once, and stays until the film plays. */}
+						<picture data-still>
 							<source media={stackedQuery} srcSet="/film/tall.webp" />
 							<img
 								src="/film/wide.webp"
@@ -131,10 +141,20 @@ export function Film() {
 							aria-hidden
 							className="absolute inset-0 size-full object-cover"
 						>
+							{/* The first of each pair is sharper; not every browser plays it. */}
+							<source
+								media={stackedQuery}
+								src="/film/tall-hevc.mp4"
+								type='video/mp4; codecs="hvc1.1.6.L150.90"'
+							/>
 							<source
 								media={stackedQuery}
 								src="/film/tall.mp4"
 								type="video/mp4"
+							/>
+							<source
+								src="/film/wide-hevc.mp4"
+								type='video/mp4; codecs="hvc1.1.6.L150.90"'
 							/>
 							<source src="/film/wide.mp4" type="video/mp4" />
 						</video>
