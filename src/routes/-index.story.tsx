@@ -202,7 +202,7 @@ export function Story() {
 				</div>
 			</div>
 			{/* The last screen of scroll, where the footer is complete. */}
-			<div id="closing" className="absolute bottom-0 h-lvh" />
+			<div id="closing" className="absolute inset-x-0 bottom-0 h-lvh" />
 		</section>
 	);
 }

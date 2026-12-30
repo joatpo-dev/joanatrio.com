@@ -75,9 +75,19 @@ export function Film() {
 			},
 		});
 
+		const layout = matchMedia(stackedQuery);
+		// A video keeps the source it started with, so the other layout's film has
+		// to be loaded. The picture stands in for it meanwhile.
+		layout.onchange = () => {
+			gsap.set("[data-still]", { autoAlpha: 1 });
+			video.load();
+			video.pause();
+		};
 		if (reduced) {
 			video.pause();
-			return;
+			return () => {
+				layout.onchange = null;
+			};
 		}
 		let inView = false;
 		const follow = () => {
@@ -90,11 +100,9 @@ export function Film() {
 		};
 		video.oncanplaythrough = follow;
 		// Its edge would show as a thin line around the film.
-		video.addEventListener(
-			"timeupdate",
-			() => gsap.set("[data-still]", { autoAlpha: 0 }),
-			{ once: true },
-		);
+		video.ontimeupdate = () => {
+			if (video.currentTime > 0) gsap.set("[data-still]", { autoAlpha: 0 });
+		};
 		ScrollTrigger.create({
 			start: -1,
 			end: `+=${STORY_TOP * 100}%`,
@@ -104,7 +112,9 @@ export function Film() {
 			},
 		});
 		return () => {
+			layout.onchange = null;
 			video.oncanplaythrough = null;
+			video.ontimeupdate = null;
 			video.pause();
 		};
 	}, sceneRef);

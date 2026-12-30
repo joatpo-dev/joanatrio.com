@@ -8,6 +8,7 @@ import { Film } from "./-index.film";
 import { Loader } from "./-index.loader";
 import { useMusic } from "./-index.music";
 import { Nav } from "./-index.nav";
+import { useResize } from "./-index.resize";
 import { Story } from "./-index.story";
 
 export const Route = createFileRoute("/")({
@@ -66,6 +67,7 @@ export const Route = createFileRoute("/")({
 function Home() {
 	const [loading, setLoading] = useState(true);
 	useCheckpoints();
+	useResize();
 	useMusic();
 	useEffect(() => {
 		// The scrollbar is back, which changes the width the sections measured.
