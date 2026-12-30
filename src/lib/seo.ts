@@ -20,7 +20,7 @@ export function seo({
 } = {}) {
 	const fullTitle = title ? `${title} — ${site.name}` : site.name;
 	const image = absoluteUrl("/og.jpg");
-	const imageAlt = `${site.name}, the name around a photo of Joan training outdoors`;
+	const imageAlt = `${site.name}, the name around a photo of Joan talking at the desk`;
 	const url = path ? absoluteUrl(path) : undefined;
 
 	return {
