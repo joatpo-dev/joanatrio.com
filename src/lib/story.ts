@@ -1,6 +1,6 @@
 // The story's three themes. Each has one main video, plus photos and clips that
 // support it on the bands above and below. Pictures show Joan and the places
-// around the work, never product screens: those go out of date with a rebrand.
+// around the work. Rounds, Joan's own app, is the only product on screen.
 // Files live in public/story.
 
 export type Media = {
@@ -36,59 +36,41 @@ const clip = (file: string, size = 1, ratio = 1.6): Media => ({
 	video: `/story/${file}.mp4`,
 });
 
-/** A free Mixkit clip standing in until Joan has one of their own. */
-const stock = clip;
-
 const main = (file: string): Media => ({ ...clip(file), main: true });
-
-/** Like `stock`, for a theme's main video. */
-const stockMain = main;
 
 export const themes: Theme[] = [
 	{
 		title: "My story",
-		text: "Joan Atrio is a programmer from Barcelona.",
+		text: "I'm Joan, a programmer from Barcelona with two years of experience.",
 		middle: [
-			photo("pull", 0.562, 0.9),
-			stockMain("story"),
-			stock("park", 0.94, 0.7),
+			clip("table", 0.94, 0.8),
+			main("hello"),
+			photo("barcelona", 1.6, 0.86),
 		],
-		above: [
-			stock("gym", 0.86),
-			stock("latte", 1, 0.8),
-			photo("para", 1.778, 0.78),
-			stock("cove", 0.86),
-		],
-		below: [photo("pushup", 1.778, 0.78), clip("arm"), stock("beach", 0.84)],
+		above: [clip("talk", 0.86), clip("phone", 0.96, 1.25), clip("day", 0.82)],
+		below: [clip("morning", 0.96), clip("handstand", 0.88, 0.7)],
 	},
 	{
 		title: "Working at a startup",
-		text: "Programmer at dropick: parcel pick-up in local shops.",
-		middle: [stockMain("startup"), stock("sagrada", 0.94, 0.7)],
+		text: "I'm a programmer at dropick.",
+		middle: [main("kitchen"), clip("think", 0.94, 0.7)],
 		above: [
-			stock("tower", 0.8),
+			photo("office", 1.6, 0.8),
 			photo("cafe", 0.973, 0.98),
-			stock("blocks", 0.96),
+			clip("desk", 0.96),
 		],
-		below: [stock("typing", 0.82), photo("me", 0.956), stock("columbus", 0.88)],
+		below: [clip("typing", 0.82), photo("me", 0.956), clip("notes", 0.88)],
 	},
 	{
 		title: "Building from scratch",
-		text: "Personal projects, designed and developed end to end.",
+		text: "My own projects, which I design and build end to end.",
 		notes: [
 			{ label: "Rounds", detail: "Interval timer app" },
 			{ label: "This website", detail: "Design and code" },
+			{ label: "Next", detail: "More to come" },
 		],
-		middle: [main("scratch"), photo("wall", 0.751, 0.9)],
-		above: [
-			stock("editor", 0.82),
-			clip("kneel", 0.96),
-			stock("notebook", 0.84),
-		],
-		below: [
-			stock("desk", 0.84),
-			stock("keyboard", 0.96, 1.25),
-			stock("sunset", 0.84),
-		],
+		middle: [main("rounds"), photo("wall", 0.751, 0.9)],
+		above: [clip("kneel", 0.96), clip("code", 0.84)],
+		below: [clip("scratch", 0.86), clip("evening", 0.96, 1.25)],
 	},
 ];

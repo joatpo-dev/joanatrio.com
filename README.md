@@ -14,8 +14,9 @@ pnpm dev
 | Script             | What it does                              |
 | ------------------ | ----------------------------------------- |
 | `pnpm dev`         | Dev server with hot reload                |
-| `pnpm build`       | Production build into `.output/`          |
-| `pnpm start`       | Serves the production build               |
+| `pnpm build`       | Production build into `.cloudflare/`      |
+| `pnpm preview`     | Serves the build in Cloudflare's runtime  |
+| `pnpm run deploy`  | Builds and publishes to joanatrio.com     |
 | `pnpm check`       | Biome lint and format check               |
 | `pnpm types:check` | TypeScript check                          |
 
@@ -49,8 +50,12 @@ The site is one page.
 
 - **Texts, links and email:** `src/lib/site.ts` and `src/lib/story.ts`. Search engines get Joan's job, employer, city and app from `site.ts`: they must say the same as the story. The texts stay general: the role and the tech stack belong in a CV.
 - **Icon and social card:** bone on brown in the lettering of the name, like the site. `og.jpg` is the home screen as a card. `favicon.svg` has its letters as shapes, so no font is needed, plus PNG copies of it for Google, phones and the manifest: `icon-96.png`, `icon-192.png`, `icon-512.png` and `apple-touch-icon.png` (180 px, square corners).
-- **A photo or clip on the spiral:** add the file to `public/story/` and its line to a theme in `src/lib/story.ts`. Lines that use `stock()` are free placeholders.
+- **A photo or clip on the spiral:** add the file to `public/story/` and its line to a theme in `src/lib/story.ts`.
 
 ## Hosting
 
-Safari only plays videos from hosts that answer range requests. Vercel, Netlify and Cloudflare do. The Node server behind `pnpm start` doesn't, so put a CDN in front of it.
+The site runs on Cloudflare Workers. `cloudflare.config.ts` holds the Worker's name, account and domains.
+
+- **By hand:** sign in once with `pnpm cf auth login`, then `pnpm run deploy`. `pnpm cf deploy --dry-run` checks everything without publishing.
+- **Server code** loads in Cloudflare's runtime, which forbids timers and random values while a module loads. `pnpm dev` and `pnpm preview` use the same runtime, so such errors show up there.
+- **Videos:** Safari only plays them in byte ranges, which Cloudflare's static files don't support, so `src/server.ts` serves the clips. A new folder with clips goes in `runWorkerFirst` in the config.

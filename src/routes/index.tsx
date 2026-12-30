@@ -6,6 +6,7 @@ import { networks, site } from "@/lib/site";
 import { useCheckpoints } from "./-index.checkpoints";
 import { Film } from "./-index.film";
 import { Loader } from "./-index.loader";
+import { useMusic } from "./-index.music";
 import { Nav } from "./-index.nav";
 import { Story } from "./-index.story";
 
@@ -65,6 +66,7 @@ export const Route = createFileRoute("/")({
 function Home() {
 	const [loading, setLoading] = useState(true);
 	useCheckpoints();
+	useMusic();
 	useEffect(() => {
 		// The scrollbar is back, which changes the width the sections measured.
 		if (!loading) ScrollTrigger.refresh();
