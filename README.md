@@ -58,3 +58,4 @@ The site runs on Cloudflare Workers. `cloudflare.config.ts` holds the Worker's n
 
 - **By hand:** sign in once with `pnpm cf auth login`, then `pnpm run deploy`. `pnpm cf deploy --dry-run` checks everything without publishing.
 - **Server code** loads in Cloudflare's runtime, which forbids timers and random values while a module loads. `pnpm dev` and `pnpm preview` use the same runtime, so such errors show up there.
+- **Videos:** Safari only plays them in byte ranges, which Cloudflare's static files don't support, so `src/server.ts` serves the clips. A new folder with clips goes in `runWorkerFirst` in the config.
