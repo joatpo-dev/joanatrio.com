@@ -47,7 +47,7 @@ const stockMain = main;
 export const themes: Theme[] = [
 	{
 		title: "My story",
-		text: "Joan Atrio is a programmer from Barcelona.",
+		text: "I'm Joan, a programmer from Barcelona with two years of experience.",
 		middle: [
 			photo("pull", 0.562, 0.9),
 			stockMain("story"),
@@ -63,7 +63,7 @@ export const themes: Theme[] = [
 	},
 	{
 		title: "Working at a startup",
-		text: "Programmer at dropick: parcel pick-up in local shops.",
+		text: "I'm a programmer at dropick.",
 		middle: [stockMain("startup"), stock("sagrada", 0.94, 0.7)],
 		above: [
 			stock("tower", 0.8),
@@ -74,10 +74,11 @@ export const themes: Theme[] = [
 	},
 	{
 		title: "Building from scratch",
-		text: "Personal projects, designed and developed end to end.",
+		text: "My own projects, which I design and build end to end.",
 		notes: [
 			{ label: "Rounds", detail: "Interval timer app" },
 			{ label: "This website", detail: "Design and code" },
+			{ label: "Next", detail: "More to come" },
 		],
 		middle: [main("scratch"), photo("wall", 0.751, 0.9)],
 		above: [

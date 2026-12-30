@@ -2,7 +2,7 @@ export const site = {
 	url: "https://joanatrio.com",
 	name: "Joan Atrio",
 	description:
-		"Joan Atrio is a programmer from Barcelona who is building Rounds, an interval timer app. Follow the process on YouTube, LinkedIn and GitHub.",
+		"I'm Joan Atrio, a programmer from Barcelona. I'm building apps, and I share the process on YouTube, LinkedIn and GitHub.",
 	job: "Programmer",
 	employer: "dropick",
 	city: "Barcelona",
