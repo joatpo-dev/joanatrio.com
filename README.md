@@ -14,8 +14,9 @@ pnpm dev
 | Script             | What it does                              |
 | ------------------ | ----------------------------------------- |
 | `pnpm dev`         | Dev server with hot reload                |
-| `pnpm build`       | Production build into `.output/`          |
-| `pnpm start`       | Serves the production build               |
+| `pnpm build`       | Production build into `.cloudflare/`      |
+| `pnpm preview`     | Serves the build in Cloudflare's runtime  |
+| `pnpm run deploy`  | Builds and publishes to joanatrio.com     |
 | `pnpm check`       | Biome lint and format check               |
 | `pnpm types:check` | TypeScript check                          |
 
@@ -53,4 +54,7 @@ The site is one page.
 
 ## Hosting
 
-Safari only plays videos from hosts that answer range requests. Vercel, Netlify and Cloudflare do. The Node server behind `pnpm start` doesn't, so put a CDN in front of it.
+The site runs on Cloudflare Workers. `cloudflare.config.ts` holds the Worker's name, account and domains.
+
+- **By hand:** sign in once with `pnpm cf auth login`, then `pnpm run deploy`. `pnpm cf deploy --dry-run` checks everything without publishing.
+- **Server code** loads in Cloudflare's runtime, which forbids timers and random values while a module loads. `pnpm dev` and `pnpm preview` use the same runtime, so such errors show up there.
