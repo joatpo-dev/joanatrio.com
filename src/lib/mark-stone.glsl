@@ -326,7 +326,8 @@ uniform vec4 spots[2];      // each line on the wall: left, baseline, height and
 uniform vec4 cells[2];      // and in the picture: left, baseline, and the size of one height, from 0 to 1
 uniform float rise;         // how far the words have been cut
 const float LIP = .22;
-const float DEPTH = .18;    // of the cut, in heights of a capital
+const float DEPTH = .03;    // of the cut, in heights of a capital
+const float STRENGTH = .4;  // of the words against the bare wall, so that the stone leads
 /** Distance to the nearest letter, in units: negative inside one. */
 float letters(vec2 p) {
 	int i = p.y > (spots[0].y + spots[1].y + spots[1].z) * .5 ? 0 : 1;
@@ -348,7 +349,7 @@ vec2 away(vec2 p) {
 /** The light on something of the wall, against the light on a bare wall. */
 flat in float base;
 vec3 tone(float ink, float lit) {
-	return mix(page, page * .55, ink) * (lit > 1. ? 1. + .45 * (1. - exp(-(lit - 1.) * .9)) : lit);
+	return mix(page, page * .45, ink) * (lit > 1. ? 1. + .45 * (1. - exp(-(lit - 1.) * .9)) : lit);
 }
 /** How much of the lamp a point at this depth sees, past the letter's sides. */
 float seen(vec2 p, float depth, float ease) {
@@ -378,7 +379,7 @@ void main() {
 	vec3 up = vec3(0, 0, 1);
 	float depth = DEPTH * spots[0].z * rise, d = depth > .01 ? letters(p) : 9., lip = min(LIP, depth);
 	float edge = clamp(.5 - d / fit, 0., 1.), bottom = 1., z = 0.;
-	vec3 face = tone(0., (s.z + s.w) / base), cut = vec3(0);
+	vec3 bare = tone(0., (s.z + s.w) / base), face = bare, cut = vec3(0);
 	vec2 way = (p - from.xy) / (from.z + deep);
 	if (edge > 0.) {
 		// The view goes in and stops at a side or at the bottom.
@@ -407,6 +408,6 @@ void main() {
 		cut = mix(face, cut, bottom);
 	}
 	float shown = smoothstep(0., .6, light);
-	color = vec4(toScreen(mix(face, cut, edge) * left) + (hash(gl_FragCoord.xy) + hash(gl_FragCoord.xy + 71.7) - 1.) / 255., 1) * shown;
+	color = vec4(toScreen(mix(bare, mix(face, cut, edge), STRENGTH * rise) * left) + (hash(gl_FragCoord.xy) + hash(gl_FragCoord.xy + 71.7) - 1.) / 255., 1) * shown;
 }
 #endif
