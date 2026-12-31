@@ -55,7 +55,6 @@ type Photo = Media & {
 	/** The texture holds something to show. */
 	ready: boolean;
 	player?: HTMLVideoElement;
-	playing: boolean;
 	/** The clip has a frame that isn't on the texture yet. */
 	fresh: boolean;
 	/** The texture shows the clip, so the photo must not replace it. */
@@ -152,7 +151,6 @@ export class Ribbon {
 						picture,
 						texture: null,
 						ready: false,
-						playing: false,
 						fresh: false,
 						live: false,
 						lift: 0,
@@ -386,12 +384,12 @@ export class Ribbon {
 	/** Runs the clips near `position` and pauses the rest, or all of them with null. */
 	play(position: number | null) {
 		for (const photo of this.#photos) {
-			const playing =
+			const near =
 				position !== null && Math.abs(position - photo.theme) < PLAY_WITHIN;
-			if (!photo.player || playing === photo.playing) continue;
-			photo.playing = playing;
+			// Phones also pause clips themselves, so only the player knows.
+			if (!photo.player || near !== photo.player.paused) continue;
 			// Refused in low power mode; the photo stays.
-			if (playing) photo.player.play().catch(() => {});
+			if (near) photo.player.play().catch(() => {});
 			else photo.player.pause();
 		}
 	}

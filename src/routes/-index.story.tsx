@@ -105,6 +105,13 @@ export function Story() {
 
 		const listeners = new AbortController();
 		const { signal } = listeners;
+		// A clip the phone paused or refused starts again when the visitor comes
+		// back or touches the page.
+		const resume = () => {
+			if (visible && !reduced && !document.hidden) ribbon.play(spiral.position);
+		};
+		for (const type of ["visibilitychange", "pointerup", "touchend", "keydown"])
+			addEventListener(type, resume, { signal, passive: true });
 		if (!reduced && matchMedia("(hover: hover)").matches) {
 			stage.addEventListener(
 				"pointermove",
