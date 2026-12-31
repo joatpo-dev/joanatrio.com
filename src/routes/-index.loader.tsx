@@ -1,11 +1,10 @@
 import { useRef } from "react";
 import { useMotion } from "@/hooks/use-motion";
-import { BONE, drawBand } from "@/lib/band";
 import { gsap } from "@/lib/gsap";
 import { stackedQuery } from "@/lib/layout";
+import { drawMarkLine } from "@/lib/mark-line";
 import { easeInOut } from "@/lib/math";
 import { themes } from "@/lib/story";
-import { cn } from "@/lib/utils";
 import { pixelRatio } from "@/lib/webgl";
 import { filmFrame } from "./-index.film";
 import { Name } from "./-index.name";
@@ -14,8 +13,6 @@ import { Name } from "./-index.name";
 const FILM_SHARE = 0.5;
 /** After this many seconds the page opens with what it has. */
 const PATIENCE = 10;
-/** The inside of the band: bone in the shade. */
-const SHADE = "#8d8274";
 
 let open = () => {};
 /** The page shows and has its film, so what it doesn't need at once can start loading. */
@@ -25,9 +22,9 @@ export const opened = new Promise<void>((resolve) => {
 
 /**
  * Covers the page until the film can play without stopping, and every picture
- * and the lettering have arrived. The band only shows when that takes over 1.5
- * seconds, and closes as they do. Then it unrolls into the film's frame, and
- * slides off a film that is already playing.
+ * and the lettering have arrived. The site's mark only shows when that takes over
+ * 1.5 seconds, and is drawn as they do. Then its square becomes the film's frame,
+ * and its ring a lens that opens onto the film, which is already playing.
  */
 export function Loader({ onDone }: { onDone: () => void }) {
 	const rootRef = useRef<HTMLDivElement>(null);
@@ -37,7 +34,7 @@ export function Loader({ onDone }: { onDone: () => void }) {
 		const canvas = root?.querySelector("canvas");
 		const context = canvas?.getContext("2d");
 		const wait = root?.querySelector("[data-wait]");
-		const cover = root?.querySelector("[data-cover]");
+		const film = root?.querySelector("[data-film]");
 		const label = root?.querySelector("p");
 		const nav = document.querySelector("nav");
 		const video = document.querySelector<HTMLVideoElement>("#home video");
@@ -46,15 +43,15 @@ export function Loader({ onDone }: { onDone: () => void }) {
 			!canvas ||
 			!context ||
 			!wait ||
-			!cover ||
+			!film ||
 			!label ||
 			!nav ||
 			!video
 		)
 			return;
 
-		const band = { wind: 0, bend: 1 };
-		const draw = (time: number) => {
+		const mark = { drawn: 0, grow: 0, open: 0, clear: 0, line: 1 };
+		const draw = () => {
 			const { clientWidth: width, clientHeight: height } = canvas;
 			const ratio = pixelRatio();
 			const across = Math.round(width * ratio);
@@ -62,34 +59,21 @@ export function Loader({ onDone }: { onDone: () => void }) {
 			if (canvas.width !== across) canvas.width = across;
 			if (canvas.height !== down) canvas.height = down;
 			context.setTransform(ratio, 0, 0, ratio, 0, 0);
-			context.clearRect(0, 0, width, height);
-			drawBand(
-				context,
-				{
-					...band,
-					time: reduced ? 0 : time,
-					x: width / 2,
-					y: height / 2,
-					scale: Math.min(width * 0.36, height * 0.33) / 290,
-					tilt: -0.5,
-					roll: 0.3,
-					flat: cover.getBoundingClientRect(),
-				},
-				{ front: BONE, back: SHADE },
-			);
+			const frame = film.getBoundingClientRect();
+			drawMarkLine(context, mark, { width, height, frame });
 		};
 		gsap.ticker.add(draw);
 
 		let stopped = false;
-		/** Winds the band to `wind`, from 0 to 1, with the number beside it. */
-		const progress = (wind: number, onComplete?: () => void) => {
+		/** Draws the mark up to `drawn`, from 0 to 1, with the number beside it. */
+		const progress = (drawn: number, onComplete?: () => void) => {
 			if (stopped) return;
-			gsap.to(band, {
-				wind,
+			gsap.to(mark, {
+				drawn,
 				duration: 0.8,
 				overwrite: true,
 				onUpdate() {
-					label.textContent = `${Math.round(band.wind * 100)}%`;
+					label.textContent = `${Math.round(mark.drawn * 100)}%`;
 				},
 				onComplete,
 			});
@@ -97,7 +81,6 @@ export function Loader({ onDone }: { onDone: () => void }) {
 
 		const pictures = [
 			matchMedia(stackedQuery).matches ? "/film/tall.webp" : "/film/wide.webp",
-			"/art/figure.webp",
 			...themes
 				.flatMap(({ above, middle, below }) => [...above, ...middle, ...below])
 				.map(({ image }) => image),
@@ -129,7 +112,7 @@ export function Loader({ onDone }: { onDone: () => void }) {
 		// The browser has enough of the film, or can't load it: the file fails, or
 		// a phone in low power mode refuses it.
 		const filmSettled = () => video.networkState !== video.NETWORK_LOADING;
-		const film = until(
+		const filmReady = until(
 			() =>
 				reduced ||
 				filmSettled() ||
@@ -137,7 +120,7 @@ export function Loader({ onDone }: { onDone: () => void }) {
 				video.readyState === video.HAVE_ENOUGH_DATA,
 		);
 		const everything = Promise.all([
-			film,
+			filmReady,
 			document.fonts.ready,
 			...pictures.map(
 				(source) =>
@@ -167,7 +150,7 @@ export function Loader({ onDone }: { onDone: () => void }) {
 		const leave = () => {
 			// Nothing may slow the film down while it is still arriving.
 			until(filmSettled).then(open);
-			// Without a band, or away from the start, nothing can become the film.
+			// Without the mark, or away from the start, nothing can become the film.
 			if (reduced || !shown || scrollY > 1) {
 				gsap
 					.timeline({
@@ -180,19 +163,18 @@ export function Loader({ onDone }: { onDone: () => void }) {
 			}
 			gsap
 				.timeline({ onComplete: onDone })
-				.to(band, { bend: 0, duration: 0.9, ease: "none" }, 0)
-				.to(band, { wind: 0.5, duration: 0.5, ease: easeInOut }, 0)
+				// The canvas covers the page from here on.
+				.set(root, { backgroundColor: "transparent" }, 0)
+				.to(mark, { grow: 1, duration: 0.6, ease: "power3.inOut" }, 0)
+				.to(mark, { clear: 1, duration: 0.2, ease: "none" }, 0.42)
+				.to(mark, { open: 1, duration: 0.75, ease: "power2.inOut" }, 0.42)
+				.to(mark, { line: 0, duration: 0.4, ease: "power1.in" }, 0.85)
 				.to(label, { opacity: 0, duration: 0.25 }, 0.3)
 				.to(
 					root.querySelectorAll("[data-letter]"),
 					{ y: 0, duration: 0.57, stagger: 0.03, ease: "power2.out" },
 					0.63,
 				)
-				// The band lies flat: from here on the cover takes its place.
-				.set(cover, { visibility: "visible" }, 0.9)
-				.set(canvas, { visibility: "hidden" }, 0.9)
-				.set(root, { backgroundColor: "transparent" }, 0.9)
-				.to(cover, { scaleX: 0, duration: 0.6, ease: "power2.inOut" }, 0.9)
 				.call(
 					() => {
 						label.textContent = "Scroll";
@@ -209,14 +191,14 @@ export function Loader({ onDone }: { onDone: () => void }) {
 				gsap.set(wait, { visibility: "hidden" });
 				leave();
 			}
-			// Whatever arrives from now on no longer moves the band.
+			// Whatever arrives from now on no longer moves the mark.
 			stopped = true;
 		});
 
 		return () => {
 			stopped = true;
 			video.onprogress = null;
-			gsap.killTweensOf(band);
+			gsap.killTweensOf(mark);
 			gsap.ticker.remove(draw);
 		};
 	}, rootRef);
@@ -230,24 +212,21 @@ export function Loader({ onDone }: { onDone: () => void }) {
 			aria-hidden
 			className="fixed inset-x-0 top-0 z-10 noscript:hidden h-lvh touch-none overflow-clip bg-brown"
 		>
-			{/* Exactly over the film's frame. Its shadow hides the rest of the page. */}
-			<div
-				className={cn(filmFrame, "shadow-[0_0_0_200vmax_var(--color-brown)]")}
-			>
-				<div
-					data-cover
-					className="invisible absolute inset-0 origin-right bg-bone"
-				/>
-			</div>
+			{/* Exactly over the film. */}
+			<div data-film className={filmFrame} />
 			{/* Quick connections never get to see it. */}
 			<div
 				data-wait
 				className="absolute inset-0 animate-[appear_300ms_1500ms_both]"
 			>
 				<canvas className="absolute inset-0 size-full" />
-				<p className="cue tabular-nums">0%</p>
+				<div className="frame">
+					<p className="cue tabular-nums">0%</p>
+				</div>
 			</div>
-			<Name hidden />
+			<div className="frame">
+				<Name hidden />
+			</div>
 		</div>
 	);
 }

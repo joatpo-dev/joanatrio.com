@@ -59,7 +59,7 @@ export function Film() {
 				const { width, height, stacked } = measureScreen();
 				const origin = scene.getBoundingClientRect();
 				const boxes = letters.map((letter) => letter.getBoundingClientRect());
-				const gap = (boxes[0]?.height ?? 0) * 0.3;
+				const gap = (boxes[0]?.height ?? 0) * 0.36;
 				const line = boxes.reduce((sum, box) => sum + box.width, gap);
 				grow = (width * (stacked ? 0.88 : 0.64)) / line;
 				let x = (width - line * grow) / 2;
@@ -170,14 +170,16 @@ export function Film() {
 						</video>
 						<div data-shade className="absolute inset-0 bg-brown opacity-0" />
 					</div>
-					<h1>
+					<h1 className="frame">
 						<span className="sr-only">{site.name}</span>
 						<Name />
 					</h1>
 				</div>
-				<p data-cue className="cue">
-					Scroll
-				</p>
+				<div className="frame pointer-events-none">
+					<p data-cue className="cue">
+						Scroll
+					</p>
+				</div>
 			</div>
 		</section>
 	);
