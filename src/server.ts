@@ -1,5 +1,41 @@
 import site from "@tanstack/react-start/server-entry";
 
+declare module "@tanstack/react-start" {
+	interface Register {
+		server: { requestContext: { nonce: string } };
+	}
+}
+
+/**
+ * A page with the browser's protections on: only the site's own files load,
+ * only inline scripts with this request's nonce run, and no other site can
+ * show the page in a frame.
+ */
+async function page(request: Request) {
+	const nonce = crypto.randomUUID();
+	const response = await site.fetch(request, { context: { nonce } });
+	const headers = new Headers(response.headers);
+	headers.set(
+		"Content-Security-Policy",
+		[
+			"default-src 'self'",
+			`script-src 'self' 'nonce-${nonce}'`,
+			// Elements carry `style` attributes, which can't have a nonce.
+			"style-src 'self' 'unsafe-inline'",
+			"object-src 'none'",
+			"base-uri 'none'",
+			"form-action 'none'",
+			"frame-ancestors 'none'",
+		].join("; "),
+	);
+	headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+	headers.set(
+		"Permissions-Policy",
+		"camera=(), geolocation=(), microphone=(), payment=(), usb=()",
+	);
+	return new Response(response.body, { status: response.status, headers });
+}
+
 export default {
 	/**
 	 * Clips reach this code first (`runWorkerFirst` in `cloudflare.config.ts`).
@@ -11,7 +47,7 @@ export default {
 		env: { ASSETS: { fetch: (request: Request) => Promise<Response> } },
 	) {
 		if (!new URL(request.url).pathname.endsWith(".mp4")) {
-			return site.fetch(request);
+			return page(request);
 		}
 
 		const file = await env.ASSETS.fetch(request);
