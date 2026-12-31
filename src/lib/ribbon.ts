@@ -55,7 +55,6 @@ type Photo = Media & {
 	/** The texture holds something to show. */
 	ready: boolean;
 	player?: HTMLVideoElement;
-	playing: boolean;
 	/** The clip has a frame that isn't on the texture yet. */
 	fresh: boolean;
 	/** The texture shows the clip, so the photo must not replace it. */
@@ -117,7 +116,10 @@ export class Ribbon {
 	#height = 0;
 	#radius = 0;
 	#eye = 0;
+	/** Where its centre is, from the middle of the screen. */
 	#shift: Point = [0, 0];
+	/** The height of the centre at each theme. */
+	#heights: number[] = [];
 	#look = { x: 0, y: 0 };
 	#lifted: Photo | null = null;
 	#tilt: Point = [0, 0];
@@ -149,7 +151,6 @@ export class Ribbon {
 						picture,
 						texture: null,
 						ready: false,
-						playing: false,
 						fresh: false,
 						live: false,
 						lift: 0,
@@ -270,23 +271,26 @@ export class Ribbon {
 		this.#gl?.viewport(0, 0, this.#canvas.width, this.#canvas.height);
 	}
 
-	/** Every distance follows the radius, so the composition is the same at any size. */
-	layout({ width, height, bar, stacked }: Screen) {
+	/**
+	 * Every distance follows the radius, so the composition is the same at any size.
+	 * In portrait the spiral fills the slot above each theme's text.
+	 */
+	layout({ width, height, stacked }: Screen, slots: HTMLElement[]) {
 		this.#width = width;
 		this.#height = height;
 		this.#resizeCanvas();
 
 		if (stacked) {
-			// Fills the space between the top row and the text, about 300px tall,
-			// which sits clear of the address bar.
-			const top = 68;
-			const bottom = Math.min(height * 0.62, height - 300 - bar);
-			this.#radius = Math.min(width * 0.42, (bottom - top) / 2.45);
-			this.#shift = [0, top + this.#radius * 1.27 - height / 2];
+			this.#radius = (slots[0]?.offsetHeight ?? 0) / 2.45;
+			this.#shift = [0, 0];
+			this.#heights = slots.map(
+				({ offsetTop }) => offsetTop + this.#radius * 1.27 - height / 2,
+			);
 			this.#eye = this.#radius * 6.9;
 		} else {
 			this.#radius = Math.min(width * 0.215, height * 0.345);
-			this.#shift = [width * 0.216, height * 0.022];
+			this.#shift = [width * 0.216, 0];
+			this.#heights = slots.map(() => height * 0.022);
 			this.#eye = this.#radius * 5.5;
 		}
 
@@ -380,12 +384,12 @@ export class Ribbon {
 	/** Runs the clips near `position` and pauses the rest, or all of them with null. */
 	play(position: number | null) {
 		for (const photo of this.#photos) {
-			const playing =
+			const near =
 				position !== null && Math.abs(position - photo.theme) < PLAY_WITHIN;
-			if (!photo.player || playing === photo.playing) continue;
-			photo.playing = playing;
+			// Phones also pause clips themselves, so only the player knows.
+			if (!photo.player || near !== photo.player.paused) continue;
 			// Refused in low power mode; the photo stays.
-			if (playing) photo.player.play().catch(() => {});
+			if (near) photo.player.play().catch(() => {});
 			else photo.player.pause();
 		}
 	}
@@ -405,6 +409,10 @@ export class Ribbon {
 			const to = band.stops[index + 1] ?? from;
 			band.now = from + (to - from) * (position - index);
 		}
+		this.#shift[1] = gsap.utils.interpolate(
+			this.#heights,
+			clamp(position / (this.#heights.length - 1)),
+		);
 
 		const vertices: number[] = [];
 		const indices: number[] = [];

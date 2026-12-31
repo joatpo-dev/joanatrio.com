@@ -89,7 +89,8 @@ export function Story() {
 		followScroll(leaving, {
 			onUpdate: follow,
 			onRefresh() {
-				ribbon.layout(measureScreen());
+				const slots = stage.querySelectorAll<HTMLElement>("[data-slot]");
+				ribbon.layout(measureScreen(), [...slots]);
 				follow();
 			},
 		});
@@ -104,6 +105,13 @@ export function Story() {
 
 		const listeners = new AbortController();
 		const { signal } = listeners;
+		// A clip the phone paused or refused starts again when the visitor comes
+		// back or touches the page.
+		const resume = () => {
+			if (visible && !reduced && !document.hidden) ribbon.play(spiral.position);
+		};
+		for (const type of ["visibilitychange", "pointerup", "touchend", "keydown"])
+			addEventListener(type, resume, { signal, passive: true });
 		if (!reduced && matchMedia("(hover: hover)").matches) {
 			stage.addEventListener(
 				"pointermove",
@@ -148,8 +156,6 @@ export function Story() {
 						aria-hidden
 						className="absolute inset-0 size-full"
 					/>
-					{/* Keeps the text readable where the spiral passes behind it. */}
-					<div className="pointer-events-none absolute inset-x-0 top-[58%] bottom-0 stacked:block hidden bg-linear-to-b from-transparent to-24% to-brown" />
 					<ol className="pointer-events-none absolute inset-0">
 						{themes.map((theme, index) => {
 							const state = index < current ? "past" : "coming";
@@ -158,43 +164,53 @@ export function Story() {
 								<li
 									key={theme.title}
 									data-state={index === current ? "current" : state}
-									className="theme absolute inset-y-0 stacked:right-gutter left-gutter flex stacked:w-auto w-[38vw] flex-col items-start stacked:justify-end justify-center short:pt-10 stacked:pb-[calc(var(--spacing-bar)+clamp(14px,2.6lvh,40px))]"
+									className="theme absolute inset-y-0 stacked:right-gutter left-gutter flex stacked:w-auto w-[38vw] flex-col items-start justify-center short:pt-10 stacked:pt-18 stacked:pb-[calc(var(--spacing-bar)+clamp(14px,2.6lvh,40px))]"
 								>
-									<h2 className="title -ml-[0.045em] stacked:text-[min(10.6vw,6.2lvh)] text-[min(5.6vw,12lvh)]">
-										<span className="sr-only">{theme.title}</span>
-										{words.map((word, nth) => (
-											<span key={word} aria-hidden>
-												{nth > 0 && " "}
-												{/* Each word has its own mask, so a title can wrap. */}
-												<span className="theme-word">
-													{/* Counts on from the words before, so the title rises as one wave. */}
-													<Letters
-														text={word}
-														from={words.slice(0, nth).join("").length}
-														className="theme-letter"
-													/>
-												</span>
-											</span>
-										))}
-									</h2>
-									<p className="theme-details mt-[clamp(8px,1.8lvh,18px)] max-w-[18em] stacked:max-w-[24em] text-pretty font-semibold text-lead leading-[1.35]">
-										{theme.text}
-									</p>
-									{theme.notes && (
-										<ul className="theme-details mt-[clamp(12px,3.6lvh,34px)] stacked:mt-[clamp(10px,1.6lvh,24px)] w-full max-w-90 stacked:max-w-120">
-											{theme.notes.map(({ label, detail }) => (
-												<li
-													key={label}
-													className="flex items-baseline justify-between gap-3.5 border-hair border-t py-[clamp(5px,1.2lvh,11px)] font-[680] text-[clamp(1rem,1.25vw,1.1875rem)] tracking-[-0.025em]"
-												>
-													{label}
-													<span className="text-right font-[560] text-[clamp(0.875rem,1.05vw,1rem)] tracking-[-0.01em]">
-														{detail}
+									{/* The spiral's place in portrait, so it and the text are centred
+									    as one. Leaves about 300px, clear of the address bar. */}
+									<div
+										data-slot
+										className="stacked:block hidden h-[min(103vw,62lvh-68px,100lvh-var(--spacing-bar)-368px)] shrink-0"
+									/>
+									<div className="relative isolate stacked:mt-[4lvh] w-full">
+										{/* Keeps the text readable where the spiral passes behind it. */}
+										<div className="theme-details absolute -inset-x-gutter -top-[4lvh] -z-10 stacked:block hidden h-lvh bg-linear-to-b from-transparent to-6% to-brown" />
+										<h2 className="title -ml-[0.045em] stacked:text-[min(10.6vw,6.2lvh)] text-[min(5.6vw,12lvh)]">
+											<span className="sr-only">{theme.title}</span>
+											{words.map((word, nth) => (
+												<span key={word} aria-hidden>
+													{nth > 0 && " "}
+													{/* Each word has its own mask, so a title can wrap. */}
+													<span className="theme-word">
+														{/* Counts on from the words before, so the title rises as one wave. */}
+														<Letters
+															text={word}
+															from={words.slice(0, nth).join("").length}
+															className="theme-letter"
+														/>
 													</span>
-												</li>
+												</span>
 											))}
-										</ul>
-									)}
+										</h2>
+										<p className="theme-details mt-[clamp(8px,1.8lvh,18px)] max-w-[18em] stacked:max-w-[24em] text-pretty font-semibold text-lead leading-[1.35]">
+											{theme.text}
+										</p>
+										{theme.notes && (
+											<ul className="theme-details mt-[clamp(12px,3.6lvh,34px)] stacked:mt-[clamp(10px,1.6lvh,24px)] w-full max-w-90 stacked:max-w-120">
+												{theme.notes.map(({ label, detail }) => (
+													<li
+														key={label}
+														className="flex items-baseline justify-between gap-3.5 border-hair border-t py-[clamp(5px,1.2lvh,11px)] font-[680] text-[clamp(1rem,1.25vw,1.1875rem)] tracking-[-0.025em]"
+													>
+														{label}
+														<span className="text-right font-[560] text-[clamp(0.875rem,1.05vw,1rem)] tracking-[-0.01em]">
+															{detail}
+														</span>
+													</li>
+												))}
+											</ul>
+										)}
+									</div>
 								</li>
 							);
 						})}
@@ -202,7 +218,7 @@ export function Story() {
 				</div>
 			</div>
 			{/* The last screen of scroll, where the footer is complete. */}
-			<div id="closing" className="absolute bottom-0 h-lvh" />
+			<div id="closing" className="absolute inset-x-0 bottom-0 h-lvh" />
 		</section>
 	);
 }
