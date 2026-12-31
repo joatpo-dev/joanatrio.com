@@ -63,7 +63,7 @@ export function Nav() {
 		<nav
 			aria-label="Main"
 			className={cn(
-				"label pointer-events-none fixed inset-x-0 top-0 z-20 flex h-18 short:h-14 items-center justify-between px-gutter",
+				"label pointer-events-none fixed inset-x-0 top-0 z-20 flex h-header items-center justify-between px-gutter",
 				overFilm && "drop-shadow-[0_0_9px_rgb(0_0_0/0.5)]",
 			)}
 		>

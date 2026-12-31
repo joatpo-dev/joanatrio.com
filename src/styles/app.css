@@ -29,6 +29,8 @@
 
   /* Page margins, wide enough to clear a phone's notch in landscape. */
   --spacing-gutter: max(clamp(18px, 2.6vw, 40px), env(safe-area-inset-left), env(safe-area-inset-right));
+  /* The top row. Nothing but full-screen pictures goes above its lower edge. */
+  --spacing-header: 4.5rem;
   /* What a phone's address bar or home indicator can cover at the bottom. */
   --spacing-bar: max(100lvh - 100svh, env(safe-area-inset-bottom));
 
@@ -41,6 +43,12 @@
 }
 
 @layer base {
+  :root {
+    @variant short {
+      --spacing-header: 3.5rem;
+    }
+  }
+
   html {
     /* Also what shows when a phone scrolls past the edges, and behind its bars. */
     background-color: var(--color-brown);
@@ -61,8 +69,15 @@
   }
 }
 
-/* The name, at any size. */
+/* Where the content of a screen goes: one margin from the sides, from the top row and
+   from the bottom. The top row keeps to the same margins. */
+@utility frame {
+  @apply absolute inset-x-gutter top-[calc(var(--spacing-header)+var(--spacing-gutter))] bottom-[calc(var(--spacing-bar)+var(--spacing-gutter))];
+}
+
+/* The name, at any size. The line is as high as Inter's capitals, so their edges are the box's. */
 @utility wordmark {
+  line-height: 0.727;
   font-weight: 700;
   letter-spacing: -0.055em;
   text-transform: uppercase;
@@ -81,9 +96,9 @@
   letter-spacing: -0.025em;
 }
 
-/* The line at the bottom left of the home screen. */
+/* The lines at the bottom left of the frame. The last one stands on its edge. */
 @utility cue {
-  @apply absolute bottom-[calc(var(--spacing-bar)+clamp(22px,3.4lvh,34px))] left-gutter font-[550] text-[0.9375rem] text-soft;
+  @apply absolute bottom-0 left-0 -mb-[0.386em] font-[550] text-[0.9375rem] text-soft leading-normal;
 }
 
 @utility underline-grow {

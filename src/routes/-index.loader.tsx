@@ -97,7 +97,6 @@ export function Loader({ onDone }: { onDone: () => void }) {
 
 		const pictures = [
 			matchMedia(stackedQuery).matches ? "/film/tall.webp" : "/film/wide.webp",
-			"/art/figure.webp",
 			...themes
 				.flatMap(({ above, middle, below }) => [...above, ...middle, ...below])
 				.map(({ image }) => image),
@@ -245,9 +244,13 @@ export function Loader({ onDone }: { onDone: () => void }) {
 				className="absolute inset-0 animate-[appear_300ms_1500ms_both]"
 			>
 				<canvas className="absolute inset-0 size-full" />
-				<p className="cue tabular-nums">0%</p>
+				<div className="frame">
+					<p className="cue tabular-nums">0%</p>
+				</div>
 			</div>
-			<Name hidden />
+			<div className="frame">
+				<Name hidden />
+			</div>
 		</div>
 	);
 }

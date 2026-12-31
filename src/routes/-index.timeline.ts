@@ -16,7 +16,7 @@ const HOLD = 0.15;
 export const EXIT = 1.15;
 /** The links rest before the bar sets off. */
 const REST = 0.08;
-/** The bar leaves the links and becomes the band; the footer appears. */
+/** The bar leaves the links and becomes the mark; the footer appears. */
 export const WRAP = 1.6;
 
 /** Heights of the sections. The story starts one screen early, to cover the film. */

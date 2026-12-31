@@ -20,7 +20,7 @@ const NATIVE_QUIET = 90;
 function glide(lenis: Lenis, to: number, screen: number) {
 	const distance = to - lenis.animatedScroll;
 	const screens = Math.abs(distance) / screen;
-	// Calmer to and from the links, and slow enough to see the bar become the band.
+	// Calmer to and from the links, and slow enough to see the bar become the mark.
 	const calm = Math.max(to, lenis.animatedScroll) > LINKS_START * screen;
 	const pace = calm
 		? clamp(0.7 + screens * 0.9, 0.7, 2.9)
